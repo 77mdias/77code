@@ -17,9 +17,9 @@ React 19 + TypeScript + Vite 8, identidade "Case File 77". Publicado na Cloudfla
 | Imagens derivadas | `python3 -I scripts/make-images.py` (fundo da abertura, quadros em 960px, `public/og.jpg`) |
 | Capturas dos projetos | `node scripts/capture-projects.mjs [slug...] [--shots \| --pages]` (prints e filme de rolagem dos sites no ar → `design/capturas/projetos/`, fora do git; usa o Google Chrome) |
 | Mergulho da ficha | `blender -b --python scripts/make-reels.py -- <slug> --dive [--still]` (câmera da mesa noir até a tela → `public/static/projects/<slug>/dive-w|dive-t/`) |
-| Filme da ficha | `blender -b --python scripts/make-film.py -- <slug> [--still] [--samples N]` (Cycles na GPU: cena com os modelos da Meshy de `design/meshy/` → `film-w|film-t/`; ~23 s por quadro) |
+| Filme da ficha | `blender -b --python scripts/make-film.py -- <slug> [--still] [--samples N] [--cycles]` (EEVEE: cena com os modelos da Meshy de `design/meshy/` → `film-w|film-t/`; ~2 s por quadro e ~2 GB de RAM; `--cycles` leva 23 s e 3 GB, pesado demais para este PC) |
 | Modelo leve para o site | `blender -b --python scripts/make-web-model.py -- <slug>` (original 8K da Meshy → `model.glb` com textura 2K) |
-| Todos os filmes | `bash scripts/render-films.sh [slug...]` (filme + mergulho, um projeto por vez; horas) |
+| Todos os filmes | `bash scripts/render-films.sh [slug...]` (filme + mergulho, um projeto por vez; ~15 min cada) |
 
 E2E contra um servidor seu em outra porta (a 8778 pode estar servindo build velho; a 8787 é de outro projeto): `pnpm build && pnpm exec wrangler dev --port 8779 --var TURNSTILE_SECRET_KEY:1x0000000000000000000000000000000AA`, depois `PLAYWRIGHT_BASE_URL=http://localhost:8779 pnpm test:e2e --workers=2`.
 

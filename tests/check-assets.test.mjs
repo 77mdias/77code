@@ -35,7 +35,8 @@ test('o repo está limpo', () => {
   // Filmes, modelos e provas das fichas (/static/projects/<slug>/) só baixam quando a ficha abre:
   // contam à parte, com teto por ficha.
   assert.ok(a.bytes < 12_000_000, `public/static (fora das fichas) com ${a.bytes} bytes`);
-  for (const [slug, b] of Object.entries(a.files)) assert.ok(b < 9_000_000, `ficha ${slug} com ${b} bytes`);
+  // Cada visitante baixa só uma orientação dos filmes: ~5–7 MB no celular e ~8–10 MB no computador por ficha.
+  for (const [slug, b] of Object.entries(a.files)) assert.ok(b < 16_000_000, `ficha ${slug} com ${b} bytes`);
 });
 
 test('metadados de compartilhamento', () => {

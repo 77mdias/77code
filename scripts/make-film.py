@@ -3,10 +3,11 @@
 Cena completa no mundo de nanquim: a mesa com o site rolando no monitor e no celular (filmes de
 scripts/capture-projects.mjs), o modelo principal do projeto num pedestal sob o feixe do abajur e os modelos
 extras em volta (originais da Meshy, geometria Ultra e textura 8K, em design/meshy/). A câmera passa por quatro
-estações, uma por passo do capítulo. Render em Cycles (GPU HIP quando houver), com remoção de ruído.
+estações, uma por passo do capítulo. Render em EEVEE com raytracing (ou Cycles com --cycles).
 Saída: public/static/projects/<slug>/film-w (1600×900, 150 quadros) e film-t (810×1440, 110 quadros).
 
-Uso: blender -b --python scripts/make-film.py -- <slug> [--still] [--samples N]
+Uso: blender -b --python scripts/make-film.py -- <slug> [--still] [--samples N] [--cycles]
+  --cycles: Cycles na GPU em vez do EEVEE (mais realista, ~23 s por quadro e ~3 GB de RAM).
   --still: só 4 quadros (um por estação) de cada enquadramento em design/capturas/projetos/<slug>/film-still-*.png
 """
 import math
@@ -25,6 +26,7 @@ if not args:
 SLUG = args[0]
 STILL = "--still" in args
 SAMPLES = int(args[args.index("--samples") + 1]) if "--samples" in args else 96
+CYCLES = "--cycles" in args
 MESHY = ROOT / "design/meshy"
 CAP = ROOT / "design/capturas/projetos" / SLUG
 CAP.mkdir(parents=True, exist_ok=True)
@@ -59,10 +61,12 @@ def material(name, color, rough, metal=0.0):
 
 
 def place(path, size, at, yaw=0.0):
+    path = path.with_name("render.glb") if path.with_name("render.glb").exists() else path
     """Importa um .glb, põe a base no chão em `at`, maior medida = `size`, girado `yaw` graus."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(path))
     new = [o for o in bpy.data.objects if o not in before]
+    # (a versão de render de cada modelo vem pronta de make-web-model.py --render: 600 mil triângulos, 4K)
     bpy.ops.object.empty_add(location=(0, 0, 0))
     root = bpy.context.active_object
     for o in new:
@@ -216,16 +220,20 @@ world.node_tree.links.new(vol.outputs["Volume"], wn["World Output"].inputs["Volu
 # (posição da câmera, alvo, lente): 1 a cena inteira · 2 o modelo de perto · 3 o extra com o site ao fundo ·
 # 4 o modelo por baixo, heroico, com o fio vermelho até o celular.
 H = HERO_AT
+# Altura real do modelo principal: a agenda deitada e o carro são baixos, e mirar a 0,9 m mostrava só um canto.
+bpy.context.view_layer.update()
+_hz = [(o.matrix_world @ Vector(c)).z for o in hero.children_recursive if o.type == "MESH" for c in o.bound_box]
+HC = max(0.25, (max(_hz) + 0.12) / 2)  # centro vertical do modelo
 _, psize, (px, py, _y) = cfg["props"][0]
 P = Vector((px, py, 0))
-K = 0.6 + psize * 0.55  # extra grande (o rack) pede a câmera mais longe
+K = 0.6 + psize * 0.7  # extra grande (rack, braço robótico) pede a câmera mais longe
 STATIONS = {
-    "w": (((0.9, -6.2, 2.7), (1.0, 0, 0.75), 32), ((H.x - 1.3, H.y - 3.0, 1.5), (H.x, H.y, 0.9), 50),
+    "w": (((0.9, -6.2, 2.7), (1.0, 0, 0.75), 32), ((H.x - 1.3, H.y - 3.0, HC + 0.6), (H.x, H.y, HC), 50),
           ((P.x + 1.3 * K, P.y - 2.3 * K, 0.4 + psize * 0.45), (P.x, P.y, psize * 0.42), 50),
-          ((H.x + 2.4, H.y - 3.2, 0.45), (H.x - 0.3, H.y, 1.0), 32)),
-    "t": (((1.2, -8.0, 3.2), (1.3, 0, 0.85), 26), ((H.x - 1.0, H.y - 3.4, 1.4), (H.x, H.y, 0.9), 40),
+          ((H.x + 2.4, H.y - 3.2, 0.45), (H.x - 0.3, H.y, HC + 0.1), 32)),
+    "t": (((1.2, -8.0, 3.2), (1.3, 0, 0.85), 26), ((H.x - 1.0, H.y - 3.4, HC + 0.5), (H.x, H.y, HC), 40),
           ((P.x + 1.2 * K, P.y - 2.6 * K, 0.4 + psize * 0.45), (P.x, P.y, psize * 0.42), 40),
-          ((H.x + 2.0, H.y - 3.6, 0.5), (H.x - 0.2, H.y, 1.1), 26)),
+          ((H.x + 2.0, H.y - 3.6, 0.5), (H.x - 0.2, H.y, HC + 0.2), 26)),
 }
 bpy.ops.object.empty_add()
 target = bpy.context.active_object
@@ -257,20 +265,35 @@ def animate(v, n):
     hero.rotation_euler.z = base
 
 
-scene.render.engine = "CYCLES"
-prefs = bpy.context.preferences.addons["cycles"].preferences
-try:
-    prefs.compute_device_type = "HIP"
-    prefs.get_devices()
-    for d in prefs.devices:
-        d.use = d.type == "HIP"
-    scene.cycles.device = "GPU" if any(d.use for d in prefs.devices) else "CPU"
-except TypeError:
-    scene.cycles.device = "CPU"
-scene.cycles.samples = SAMPLES
-scene.cycles.use_denoising = True
-scene.cycles.denoiser = "OPENIMAGEDENOISE"
-scene.cycles.max_bounces = 6
+if CYCLES:
+    scene.render.engine = "CYCLES"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    try:
+        prefs.compute_device_type = "HIP"
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = d.type == "HIP"
+        scene.cycles.device = "GPU" if any(d.use for d in prefs.devices) else "CPU"
+    except TypeError:
+        scene.cycles.device = "CPU"
+    scene.cycles.samples = SAMPLES
+    scene.render.use_simplify = True
+    scene.cycles.texture_limit_render = "4096"
+    scene.cycles.use_denoising = True
+    scene.cycles.denoiser = "OPENIMAGEDENOISE"
+    scene.cycles.max_bounces = 6
+else:
+    # Padrão: EEVEE com raytracing. ~10× mais rápido e metade da RAM do Cycles; o PC do Jean não aguentou
+    # o Cycles (Linux matou o Blender por falta de memória em 2026-12-16).
+    scene.render.engine = "BLENDER_EEVEE"
+    scene.eevee.taa_render_samples = SAMPLES
+    for prop in ("use_raytracing", "use_shadows", "use_gtao", "use_volumetric_shadows", "use_fast_gi"):
+        if hasattr(scene.eevee, prop):
+            setattr(scene.eevee, prop, True)
+    if hasattr(scene.eevee, "ray_tracing_options"):
+        scene.eevee.ray_tracing_options.resolution_scale = "1"
+# Retoma de onde parou: quadro já renderizado não é refeito.
+scene.render.use_overwrite = False
 scene.render.fps = 24
 scene.render.image_settings.file_format = "PNG"
 scene.view_settings.view_transform = "AgX"
@@ -292,8 +315,7 @@ for v, w, h, n in FORMATS:
             bpy.ops.render.render(write_still=True)
         continue
     tmp = CAP / f"film-{v}"
-    shutil.rmtree(tmp, ignore_errors=True)
-    scene.render.filepath = str(tmp / "f_")
+    scene.render.filepath = str(tmp / "f_")  # sem apagar: os quadros que já existem ficam
     bpy.ops.render.render(animation=True)
     out = ROOT / "public/static/projects" / SLUG / f"film-{v}"
     shutil.rmtree(out, ignore_errors=True)
