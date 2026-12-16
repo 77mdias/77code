@@ -21,7 +21,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await waitLoader(page);
-    await expect(page.locator(`${SEL} img`)).toHaveCount(CASES.length * 2);
+    await expect(page.locator(`${SEL} img`)).toHaveCount(CASES.length);
     expect(await isPinned(page, SEL)).toBe(true);
     // Ordem das cenas: abertura, hélice, projetos.
     expect(await page.evaluate(() => [...document.querySelectorAll('main section')].map((s) => s.id).slice(0, 3)))

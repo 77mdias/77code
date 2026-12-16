@@ -21,11 +21,11 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(var(--r) * 1.75);
+  width: calc(var(--r) * 1.45);
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: left top;
   transform: translate(-50%, -50%) translateY(calc(var(--y) * var(--h))) rotateY(var(--a)) translateZ(var(--r));
 }
-.tall { width: calc(var(--r) * 0.84); aspect-ratio: 9 / 16; }
+.tall { width: calc(var(--r) * 0.7); aspect-ratio: 9 / 16; }
