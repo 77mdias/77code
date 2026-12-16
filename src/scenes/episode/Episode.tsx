@@ -20,7 +20,6 @@ registerGsap();
 type Props = { data: CaseFile; total: number; scroller: HTMLDialogElement; back: ReactNode; next: ReactNode };
 
 const pad = (n: number) => String(n).padStart(2, '0');
-const PALETTE = ['#F3EEE6', '#1A1415', '#5A0E1F', '#E3BBAE', '#B88A72']; // paleta do site da Ana (creme, tinta, vinho, rosé, ouro rosé)
 
 // Quadros parados de um filme, um por passo: o que aparece com menos movimento no lugar do canvas.
 const stills = (f: FrameFilm, tall: boolean) => f.beats.map((_, i) => {
@@ -55,7 +54,7 @@ function Film({ film, idx, title, text, tall, reduced, cls }: {
 }
 
 export function Episode({ data, total, scroller, back, next }: Props) {
-  const ep = data.episode!;
+  const ep = data.episode;
   const root = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const phone = useMedia('(max-width: 767px)');
@@ -88,8 +87,10 @@ export function Episode({ data, total, scroller, back, next }: Props) {
     let stage: { progress(p: number): void; destroy(): void } | null = null;
     let dead = false;
     const gl = $(styles.gl) as unknown as HTMLCanvasElement;
-    import('./nails3d.ts')
-      .then(({ startNails }) => startNails(gl, { nail: ep.models.nail, bottle: ep.models.bottle }))
+    const st = ep.stage;
+    (st.kind === 'nails'
+      ? import('./nails3d.ts').then(({ startNails }) => startNails(gl, { nail: st.nail, bottle: st.bottle }))
+      : import('./model3d.ts').then(({ startModel }) => startModel(gl, st.src)))
       .then((s) => { if (dead) s.destroy(); else { stage = s; el.dataset.gl = 'on'; } })
       .catch(() => { el.dataset.gl = 'off'; }); // sem WebGL: fica a imagem parada embaixo
     gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { ...pin($(styles.open), '170%'), onUpdate: (st) => stage?.progress(st.progress) } })
@@ -112,29 +113,34 @@ export function Episode({ data, total, scroller, back, next }: Props) {
       .to($(styles.caseSheet), { xPercent: -120, rotation: -6, duration: 0.12, ease: 'power2.in' }, 0.88)
       .to($(styles.caseStory), { yPercent: 60, clipPath: 'inset(0 0 100% 0)', duration: 0.12, ease: 'power2.in' }, 0.88);
 
-    // 3. A identidade: o oval do logo dela cresce do centro até a tela inteira, mostrando o site.
+    // 3. A identidade: um oval cresce do centro até a tela inteira, mostrando o site em cor.
     enter($(styles.reveal))
       .fromTo($(styles.mask), { clipPath: 'ellipse(4% 7% at 58% 50%)' }, { clipPath: 'ellipse(16% 26% at 58% 50%)', duration: 1 }, 0);
-    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: pin($(styles.reveal), '180%') })
+    const reveal = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: pin($(styles.reveal), '180%') })
       .fromTo($(styles.mask), { clipPath: 'ellipse(16% 26% at 58% 50%)' }, { clipPath: 'ellipse(78% 92% at 50% 50%)', duration: 0.55, ease: 'power2.inOut' }, 0)
       .fromTo($(styles.maskImg), { scale: 1.35 }, { scale: 1, duration: 0.7 }, 0)
-      .fromTo($(styles.logo), { clipPath: 'inset(100% 0 0 0)', yPercent: 20 }, { clipPath: 'inset(0% 0 0 0)', yPercent: 0, duration: 0.2 }, 0.05)
-      .to($(styles.logo), { scale: 0.45, x: () => -innerWidth * (phone ? 0.25 : 0.33), y: () => -innerHeight * 0.32, duration: 0.25 }, 0.45)
       .fromTo($(styles.revealCard), { xPercent: -110, rotation: -4 }, { xPercent: 0, rotation: -1.5, duration: 0.2, ease: 'power3.out' }, 0.5)
       .fromTo($$(styles.swatch), { scaleY: 0 }, { scaleY: 1, stagger: 0.03, duration: 0.1 }, 0.62)
       .to($(styles.mask), { clipPath: 'ellipse(0% 0% at 50% 50%)', duration: 0.12, ease: 'power2.in' }, 0.88)
-      .to([$(styles.revealCard), $(styles.logo)], { yPercent: 120, rotation: 6, duration: 0.12, ease: 'power2.in' }, 0.88);
+      .to($(styles.revealCard), { yPercent: 120, rotation: 6, duration: 0.12, ease: 'power2.in' }, 0.88);
+    // o logo do projeto (quando há um) sobe de dentro de um corte e vai para o canto
+    const logo = el.querySelector<HTMLElement>(`.${styles.logo}`);
+    if (logo) {
+      reveal.fromTo(logo, { clipPath: 'inset(100% 0 0 0)', yPercent: 20 }, { clipPath: 'inset(0% 0 0 0)', yPercent: 0, duration: 0.2 }, 0.05)
+        .to(logo, { scale: 0.45, x: () => -innerWidth * (phone ? 0.25 : 0.33), y: () => -innerHeight * 0.32, duration: 0.25 }, 0.45)
+        .to(logo, { yPercent: 120, rotation: 6, duration: 0.12, ease: 'power2.in' }, 0.88);
+    }
 
     // 4 e 5. Filmes do Blender: o progresso do pin vira o quadro; os passos acendem um de cada vez.
     const films = $$(styles.film).map((section) => {
-      const key = section.dataset.film === styles.ritual ? 'ritual' : 'dive';
+      const key = section.dataset.film === styles.ritual ? 'film' : 'dive';
       const film = ep[key];
       const player = createFilm(section.querySelector('canvas')!, tall ? film.tall : film.wide);
       const beats = [...section.querySelectorAll<HTMLElement>(`.${styles.beats} li`)];
       const bar = section.querySelector<HTMLElement>(`.${styles.bar} i`)!;
       ScrollTrigger.create({ trigger: section, scroller, start: 'top 400%', once: true, onEnter: player.start });
       const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
-        ...pin(section, key === 'ritual' ? '320%' : '240%'),
+        ...pin(section, key === 'film' ? '320%' : '240%'),
         onUpdate: (st) => {
           player.progress(st.progress);
           const on = Math.min(beats.length - 1, Math.floor(st.progress * beats.length));
@@ -143,10 +149,10 @@ export function Episode({ data, total, scroller, back, next }: Props) {
         },
       } })
       tl.fromTo(section.querySelector(`.${styles.filmCard}`), { clipPath: 'inset(0 100% 0 0)' },
-          { clipPath: 'inset(0 0% 0 0)', duration: 0.12, ease: 'power2.inOut' }, key === 'ritual' ? 0 : 0.55)
+          { clipPath: 'inset(0 0% 0 0)', duration: 0.12, ease: 'power2.inOut' }, key === 'film' ? 0 : 0.55)
         .fromTo(section.querySelector(`.${styles.canvas}`), { scale: 1.08 }, { scale: 1, duration: 1 }, 0);
       // No celular o cartão cobre o quadro em pé: entra, dá tempo de ler e sobe, e o filme roda livre.
-      if (phone && key === 'ritual') {
+      if (phone && key === 'film') {
         tl.to(section.querySelector(`.${styles.filmCard}`), { yPercent: -140, rotation: -5, duration: 0.12, ease: 'power2.in' }, 0.24);
       }
       return player;
@@ -203,7 +209,7 @@ export function Episode({ data, total, scroller, back, next }: Props) {
           {ep.photos.map((p, i) => {
             const r = [-7, 5, -3, 8, -5][i % 5];
             return (
-              <figure key={p.src} className={styles.photo} data-r={r} style={{ '--i': i, '--r': `${r}deg` } as CSSProperties}>
+              <figure key={p.src} className={styles.photo} data-r={r} data-tall={p.tall || undefined} style={{ '--i': i, '--r': `${r}deg` } as CSSProperties}>
                 <img src={p.src} alt={p.alt} loading="lazy" />
                 <figcaption>{p.caption}</figcaption>
               </figure>
@@ -224,18 +230,18 @@ export function Episode({ data, total, scroller, back, next }: Props) {
             <img className={styles.maskImg} src={ep.reveal.image} alt={ep.reveal.alt} loading="lazy" />
           </picture>
         </div>
-        <img className={styles.logo} src={ep.reveal.logo} alt="" />
+        {ep.reveal.logo && <img className={styles.logo} src={ep.reveal.logo} alt="" />}
         <Panel className={styles.revealCard}>
           <span className={styles.idx} aria-hidden="true">02</span>
           <h3 className={styles.title}>{c2.title}</h3>
           <p>{c2.text}</p>
           <ul className={styles.palette} aria-label="Palette">
-            {PALETTE.map((c) => <li key={c} className={styles.swatch} style={{ background: c }} title={c} />)}
+            {ep.palette.map((c) => <li key={c} className={styles.swatch} style={{ background: c }} title={c} />)}
           </ul>
         </Panel>
       </section>
 
-      <Film film={ep.ritual} idx={3} title={c3.title} text={c3.text} tall={tall} reduced={reduced} cls={styles.ritual} />
+      <Film film={ep.film} idx={3} title={c3.title} text={c3.text} tall={tall} reduced={reduced} cls={styles.ritual} />
       <Film film={ep.dive} idx={4} title={c4.title} text={c4.text} tall={tall} reduced={reduced} cls={styles.dive} />
 
       <section className={styles.strip} aria-label="Screens of the live site">

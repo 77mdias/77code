@@ -212,6 +212,9 @@ for prop in ("use_raytracing", "use_shadows", "use_gtao", "use_volumetric_shadow
     if hasattr(scene.eevee, prop):
         setattr(scene.eevee, prop, True)
 
+# Quadro do filme de rolagem em que o mergulho termina (largo, em pé): longe de preço e de número de exemplo.
+DIVE_END = {"autogiro": (45, 45), "lene-studio-beauty": (45, 45)}
+
 if "--dive" in args:
     # Mergulho para a ficha contada na rolagem: a câmera sai da mesa e entra na tela (monitor no largo,
     # celular em pé). Quadros .webp que a rolagem passa um a um (public/static/projects/<slug>/dive-w|dive-t).
@@ -234,7 +237,7 @@ if "--dive" in args:
         # A tela começa parada no topo do site e só rola no fim do mergulho: a câmera chega no começo
         # da página (assinatura no largo, hero no celular), nunca na faixa de preços que vem logo abaixo.
         for m in ("site-desktop", "site-celular"):
-            next(nd for nd in bpy.data.materials[m].node_tree.nodes if nd.type == "TEX_IMAGE").image_user.frame_offset = -1 - (n - (45 if v == "w" else 8))
+            next(nd for nd in bpy.data.materials[m].node_tree.nodes if nd.type == "TEX_IMAGE").image_user.frame_offset = -1 - (n - DIVE_END.get(SLUG, (45, 8))[0 if v == "w" else 1])
         out_png = SRC / f"dive-{v}"
         shutil.rmtree(out_png, ignore_errors=True)
         if STILL:

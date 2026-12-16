@@ -12,3 +12,6 @@ design/fundos-delegacia/
 design/fonts/
 # Capturas de conferência (geradas, não versionadas)
 design/capturas/
+
+# Modelos originais da Meshy (8K, centenas de MB); IDs para baixar de novo em design/meshy/tasks.json
+design/meshy/*/

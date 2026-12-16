@@ -43,7 +43,10 @@
   box-shadow: 8px 8px 0 rgb(0 0 0 / 0.45);
   rotate: var(--r);
 }
-.photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; }
+/* Print de site (deitado): foto mais larga, no formato da tela. */
+.photo:not([data-tall]) { width: 56%; }
+.photo:not([data-tall]) img { aspect-ratio: 16 / 10; }
 .photo figcaption { position: absolute; left: 10px; bottom: 7px; font: 400 14px / 1 var(--f-type); }
 .caseStory { position: absolute; z-index: 2; left: 5vw; bottom: 6vh; width: min(38vw, 520px); }
 .caseStory p, .filmCard p, .revealCard p { max-width: 52ch; }

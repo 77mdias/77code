@@ -14,27 +14,10 @@
 }
 .file[open] { animation: unfold 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .file::backdrop { background: var(--ink); }
-/* Abre como uma dobra: entra inclinada pela esquerda e assenta reta.
-   Trocar para o próximo projeto: o conteúdo novo entra no mesmo corte (a ficha já está aberta). */
-.inner { animation: unfold 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes unfold {
   from { clip-path: polygon(0 0, 0 5%, 0 100%, 0 95%); }
   to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
 }
-
-.rain { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0.12; pointer-events: none; }
-/* Página de mangá em 12 colunas, sem simetria: cada bloco escolhe as suas. */
-.inner {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(28px, 5vh, 56px) clamp(16px, 2.4vw, 40px);
-  width: min(94vw, 1400px);
-  margin: 0 auto;
-  padding: clamp(24px, 5vh, 56px) 0 clamp(48px, 9vh, 96px);
-}
-.inner > * { grid-column: 1 / -1; }
 
 .back {
   justify-self: start;
@@ -48,89 +31,6 @@
   text-transform: uppercase;
   cursor: pointer;
 }
-.head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.name:focus { outline: none; } /* foco programático no título (troca de projeto), não clicável */
-.name { padding-top: 0.1em; font: 700 var(--t-eyecatch) / 0.82 var(--f-title); letter-spacing: 0.02em; } /* respiro para o acento (ÁTRIO) */
-/* Cabeçalho do arquivo: quatro campos com rótulo mono, como a capa de um dossiê. */
-.meta {
-  display: grid;
-  grid-template-columns: 1fr 0.6fr 1.6fr 0.8fr;
-  width: min(100%, 980px);
-  margin: 8px 0 0;
-  border-top: 1px solid rgb(243 240 232 / 0.3);
-}
-.meta div { padding: 12px 16px 0 0; }
-.meta div + div { padding-left: 16px; border-left: 1px solid rgb(243 240 232 / 0.3); }
-.meta dt { margin-bottom: 6px; color: rgb(243 240 232 / 0.6); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
-.meta dd { margin: 0; font: 400 var(--t-body) / 1.35 var(--f-body); }
-
-/* Prova A: o vídeo do Blender, de ponta a ponta, com o carimbo batido no canto. */
-.reel { position: relative; margin: 0; }
-.reel video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 3px solid var(--paper); background: var(--desk); object-fit: cover; }
-.reel .caption { position: absolute; left: clamp(12px, 3vw, 40px); bottom: 0; translate: 0 50%; }
-.stamp { position: absolute; z-index: 1; top: clamp(-28px, -3vw, -16px); right: clamp(12px, 4vw, 56px); }
-
-/* Captura do celular torta ao lado da folha; a folha é o único papel com texto corrido. */
-.photo { grid-column: 2 / span 3; margin: 24px 0 0; border: 6px solid var(--paper); background: var(--paper); rotate: -2deg; }
-.photo img { display: block; width: 100%; height: auto; }
-.sheet { grid-column: 6 / -1; padding: clamp(20px, 3vw, 40px); color: var(--ink); }
-.sheet p { max-width: 64ch; }
-.part { margin: 22px 0 8px; color: var(--ink-soft); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
-.part:first-child { margin-top: 0; }
-.clues { margin: 0; padding-left: 20px; }
-.clues li + li { margin-top: 6px; }
-
-.section { font: 800 var(--t-section) / 1 var(--f-section); letter-spacing: -0.02em; }
-.section::before { content: ''; display: block; width: 56px; height: 4px; margin-bottom: 14px; background: var(--red); }
-
-/* A história: capítulos em zigue-zague, texto de um lado e a prova do outro. */
-.chapters { display: grid; gap: clamp(56px, 12vh, 128px); margin: clamp(28px, 5vh, 56px) 0 0; padding: 0; list-style: none; }
-.chapter { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; gap: 24px clamp(16px, 2.4vw, 40px); }
-.chapter .text { grid-column: 1 / span 5; grid-row: 1; }
-.chapter .proof { grid-column: 7 / -1; grid-row: 1; rotate: 1.2deg; }
-.chapter .proof[data-tall] { grid-column: 8 / span 3; }
-.chapter:nth-child(even) .text { grid-column: 8 / -1; }
-.chapter:nth-child(even) .proof { grid-column: 1 / span 6; rotate: -1.2deg; }
-.chapter:nth-child(even) .proof[data-tall] { grid-column: 3 / span 3; }
-.idx { display: block; margin-bottom: -0.12em; color: transparent; -webkit-text-stroke: 2px var(--paper); font: 700 clamp(96px, 12vw, 180px) / 0.8 var(--f-title); }
-.title { margin-bottom: 12px; font: 800 clamp(22px, 2.6vw, 34px) / 1.05 var(--f-section); letter-spacing: -0.02em; }
-.text p { max-width: 52ch; color: rgb(243 240 232 / 0.86); }
-
-/* Mural de provas: tamanhos diferentes, encaixados sem buraco. */
-.board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: start; gap: clamp(40px, 7vh, 72px) clamp(16px, 2.4vw, 40px); margin-top: clamp(28px, 5vh, 56px); }
-.board .proof { grid-column: span 6; }
-.board .proof:nth-child(4n + 1) { grid-column: span 7; rotate: -1deg; }
-.board .proof:nth-child(4n + 2) { grid-column: span 5; margin-top: 12vh; rotate: 1.4deg; }
-.board .proof:nth-child(4n + 3) { rotate: 0.8deg; }
-.board .proof[data-tall] { grid-column: span 3; }
-
-.proof { position: relative; margin: 0; }
-.frame { border: 6px solid var(--paper); background: var(--paper); }
-.frame img, .frame video { display: block; width: 100%; height: auto; }
-.caption {
-  position: relative;
-  max-width: min(92%, 560px);
-  margin: -14px 0 0 14px;
-  padding: 8px 12px;
-  border: 2px solid var(--ink);
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 14px / 1.4 var(--f-body);
-}
-.exhibit { margin-right: 6px; color: var(--red); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
-
-.refsSheet { grid-column: 5 / -1; padding: clamp(20px, 3vw, 36px); color: var(--ink); }
-.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.tags li { padding: 6px 10px; background: var(--ink); color: var(--paper); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; }
-.refs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-.host { font: 700 13px / 1.2 var(--f-mono); }
-
-/* Entrada em corte reto, na ordem de leitura (DESIGN_V1.md §6): cada parte abre da esquerda para a direita.
-   O corte fica nos filhos: o Chrome não avisa o IntersectionObserver de um alvo todo recortado. */
-.inner [data-reveal] > * { clip-path: inset(0 100% 0 0); transition: clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.inner [data-reveal] > :nth-child(2) { transition-delay: 0.12s; }
-.inner [data-reveal] > :nth-child(3) { transition-delay: 0.24s; }
-.inner [data-reveal][data-in] > * { clip-path: inset(-40px -40px -40px -40px); }
 
 /* Próximo projeto: uma dobra larga no fim da ficha; a captura ganha cor quando o visitante aponta. */
 .next {
@@ -176,31 +76,12 @@
 }
 .next:hover .nextArrow, .next:focus-visible .nextArrow { translate: 16px 0; }
 
-@media (max-width: 1199px) {
-  .photo { grid-column: 1 / span 4; }
-  .sheet { grid-column: 5 / -1; }
-  .refsSheet { grid-column: 3 / -1; }
-}
-
 @media (max-width: 767px) {
-  .inner { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .meta { grid-template-columns: 1fr 1fr; }
-  .meta div:nth-child(3) { padding-left: 0; border-left: 0; }
-  .stamp { top: -22px; right: 8px; scale: 0.7; }
-  .photo, .sheet, .refsSheet { grid-column: 1 / -1; }
-  .photo { width: min(64%, 260px); margin: 0 auto; }
-  .chapter { grid-template-columns: minmax(0, 1fr); }
-  .chapter .text, .chapter .proof, .chapter:nth-child(even) .text, .chapter:nth-child(even) .proof { grid-column: 1; grid-row: auto; }
-  .chapter .proof[data-tall], .chapter:nth-child(even) .proof[data-tall] { grid-column: 1; width: 64%; justify-self: center; }
-  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .board .proof, .board .proof:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
-  .board .proof[data-tall] { grid-column: span 1; }
   .next { min-height: 200px; margin-top: 24px; }
   .nextArrow { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .file[open], .inner { animation: none; }
+  .file[open] { animation: none; }
   .next img, .nextArrow { transition: none; }
-  .inner [data-reveal] > * { clip-path: none; transition: none; }
 }

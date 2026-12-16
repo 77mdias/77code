@@ -59,14 +59,9 @@ test('clicar abre a ficha do projeto; voltar fecha', async ({ page }) => {
   await expect(file(page).locator('h2')).toHaveText('ATELIESYS');
   await expect(file(page)).toContainText(CASES[1].solution);
   await expect(file(page).locator('ul[aria-label="Stack"] > li')).toHaveText(CASES[1].stack);
-  // A ficha conta a história: cabeçalho do dossiê, vídeo do Blender, capítulos e o mural de provas.
+  // A ficha conta a história: cabeçalho do dossiê e os capítulos nas cenas.
   await expect(file(page).locator('dl dd')).toHaveText(Object.values(CASES[1].meta));
-  await expect(file(page).locator(`video[src="${CASES[1].reel!.video}"]`)).toHaveCount(1);
-  await expect(file(page).locator('#project-story + ol > li h4')).toHaveText(CASES[1].story.map((c) => c.title));
-  await expect(file(page).getByText('Exhibit', { exact: false })).toHaveCount(
-    1 + CASES[1].story.filter((c) => c.exhibit).length + CASES[1].board.length);
-  // O vídeo toca quando aparece na ficha (está no topo).
-  await expect.poll(() => file(page).locator('video').first().evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  for (const c of CASES[1].story) await expect(file(page).getByRole('heading', { name: c.title })).toHaveCount(1);
   const link = file(page).getByRole('link', { name: 'View the site' });
   await expect(link).toHaveAttribute('href', CASES[1].url!);
   expect((await link.getAttribute('rel'))!.split(/\s+/)).toContain('noopener');
@@ -127,24 +122,12 @@ test('menos movimento: sem pin, sem chuva, todos os resumos à mostra', async ({
   expect(await folds(page).evaluateAll((els) => els.every((e) => e.hasAttribute('data-active')))).toBe(true);
 });
 
-test('menos movimento: a ficha não toca vídeo sozinha e os quadros já estão à mostra', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await waitLoader(page);
-  await folds(page).nth(0).locator('button').click();
-  const video = file(page).locator('video').first();
-  await expect(video).toHaveAttribute('controls', '');
-  expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-  const clip = await file(page).locator('[data-reveal] > *').first().evaluate((e) => getComputedStyle(e).clipPath);
-  expect(clip).toBe('none');
-});
-
-test('a ficha da Ana Julia é um episódio: cenas presas, 3D e filmes que andam com a rolagem', async ({ page }) => {
+test('a ficha é um episódio: cenas presas, 3D e filmes que andam com a rolagem', async ({ page }) => {
   const w = watch(page);
   await page.goto('/');
   await waitLoader(page);
   await scrollThrough(page, '#projects', 0.5);
-  const i = CASES.findIndex((c) => c.episode);
+  const i = 2; // Ana Julia: as unhas em 3D e o filme do ritual
   await folds(page).nth(i).locator('button').click();
   await expect(file(page).locator('h2')).toHaveText(CASES[i].name);
   // abertura em WebGL + os dois filmes do Blender
@@ -164,7 +147,7 @@ test('menos movimento: o episódio aparece pronto, sem 3D nem pin', async ({ pag
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await waitLoader(page);
-  await folds(page).nth(CASES.findIndex((c) => c.episode)).locator('button').click();
+  await folds(page).nth(0).locator('button').click();
   await expect(file(page).locator('canvas')).toHaveCount(0);
   expect(await file(page).evaluate((d) => d.querySelectorAll('.pin-spacer').length)).toBe(0);
 });

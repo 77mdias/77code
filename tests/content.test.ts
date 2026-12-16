@@ -22,22 +22,24 @@ test('cada caso tem 2 a 4 pistas, stack e captura que existe', () => {
   }
 });
 
-test('cada ficha conta a história em 3 a 5 capítulos, com vídeo e provas que existem', () => {
+test('cada ficha é um episódio com 3D, dois filmes do Blender, fotos e tira que existem', () => {
   for (const c of CASES) {
-    assert.ok(c.story.length >= 3 && c.story.length <= 5, `${c.slug}: capítulos`);
+    assert.ok(c.story.length >= 4 && c.story.length <= 5, `${c.slug}: capítulos`);
     assert.ok(Object.values(c.meta).every(Boolean), `${c.slug}: cabeçalho`);
-    // Ficha antiga: vídeo de abertura; ficha contada na rolagem (episode): modelos, filmes e fotos.
-    const files = c.reel ? [c.reel.video, c.reel.poster] : [];
-    assert.ok(c.reel || c.episode, `${c.slug}: sem vídeo nem episódio`);
-    if (c.episode) files.push(c.episode.models.nail, c.episode.models.bottle, c.episode.reveal.image, c.episode.reveal.imageTall, ...c.episode.photos.map((p) => p.src), ...c.episode.strip.map((p) => p.src));
-    for (const e of [...c.story.flatMap((s) => s.exhibit ?? []), ...c.board]) {
+    const ep = c.episode;
+    const files = [
+      ...(ep.stage.kind === 'nails' ? [ep.stage.nail, ep.stage.bottle] : [ep.stage.src]),
+      ep.reveal.image, ep.reveal.imageTall, ...(ep.reveal.logo ? [ep.reveal.logo] : []),
+    ];
+    for (const e of [...ep.photos, ...ep.strip]) {
       assert.ok(e.alt && e.caption, `${c.slug}: ${e.src} sem alt ou legenda`);
       files.push(e.src);
-      if (e.src.endsWith('.mp4')) {
-        assert.ok(e.poster, `${c.slug}: ${e.src} sem poster`);
-        files.push(e.poster!);
-      }
     }
+    // os quadros de cada filme existem do primeiro ao último (o check-assets confere o resto)
+    for (const f of [ep.film.wide, ep.film.tall, ep.dive.wide, ep.dive.tall]) {
+      files.push(`${f.dir}001.webp`, `${f.dir}${String(f.count).padStart(3, '0')}.webp`);
+    }
+    assert.ok(ep.film.beats.length >= 2 && ep.palette.length >= 3, `${c.slug}: passos e paleta`);
     for (const f of files) assert.ok(existsSync('public' + f), `${c.slug}: ${f}`);
   }
 });
