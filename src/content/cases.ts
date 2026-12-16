@@ -206,7 +206,7 @@ export const CASES: readonly CaseFile[] = [
       desktop: '/static/projects/ana-julia-nail-design/cover.webp',
       mobile: '/static/projects/ana-julia-nail-design/cover-mobile.webp',
     },
-    meta: { type: 'Client website (demo)', year: '2026', role: 'Art direction, 3D, motion and code', status: 'Live demo' },
+    meta: { type: 'Client website', year: '2026', role: 'Art direction, 3D, motion and code', status: 'Live' },
     reel: {
       video: '/static/projects/ana-julia-nail-design/reel.mp4',
       poster: '/static/projects/ana-julia-nail-design/reel.webp',
