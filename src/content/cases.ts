@@ -32,8 +32,9 @@ export type CaseFile = {
   stack: string[];
   url: string | null;
   screenshot: { desktop: string; mobile: string };
-  // Imagem de prévia de link (og:image) do próprio site, nas dobras do leque; sem ela, a captura.
-  preview?: string;
+  // Imagem de prévia de link (og:image) do site, nas dobras do leque; Lene, AutoGiro e RANGE77 não tinham
+  // uma e ganharam a sua em scripts/make-og.py.
+  preview: string;
   meta: { type: string; year: string; role: string; status: string };
   // Prova A: a mesa do Blender com o site rolando no monitor e no celular (scripts/make-reels.py).
   story: Chapter[];
@@ -280,6 +281,7 @@ export const CASES: readonly CaseFile[] = [
       desktop: '/static/projects/lenestudiobeauty.jpg',
       mobile: '/static/projects/lene-studio-beauty/cover-mobile.webp',
     },
+    preview: '/static/projects/lene-studio-beauty/og.webp',
     meta: { type: 'Client website', year: '2026', role: 'Design, code and CI/CD', status: 'Live' },
     story: [
       {
@@ -428,6 +430,7 @@ export const CASES: readonly CaseFile[] = [
     stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Drizzle', 'PostgreSQL', 'Better Auth', 'Cloudflare Workers'],
     url: 'https://autogiro.wdias.tech',
     screenshot: { desktop: '/static/projects/autogiro/cover.webp', mobile: '/static/projects/autogiro/cover-mobile.webp' },
+    preview: '/static/projects/autogiro/og.webp',
     meta: { type: 'SaaS product', year: '2026', role: 'Product, code and infrastructure, with a partner on sales', status: 'Live' },
     story: [
       {
@@ -575,6 +578,7 @@ export const CASES: readonly CaseFile[] = [
     stack: ['Next.js', 'TypeScript', 'Vitest', 'Docker', 'Vercel', 'LLM API'],
     url: 'https://range77.vercel.app',
     screenshot: { desktop: '/static/projects/range77.jpg', mobile: '/static/projects/range77-mobile.jpg' },
+    preview: '/static/projects/range77/og.webp',
     meta: { type: 'AI product prototype', year: '2026', role: 'Product, design and code', status: 'Prototype' },
     story: [
       {

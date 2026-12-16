@@ -38,3 +38,4 @@ Pens exportados pelo Jean (pastas `design/chromatic-folds/` e `design/the-matrix
 
 
 - **Prévias de link nas dobras do leque** (`public/static/projects/<slug>/og.webp`): a `og:image` dos sites do próprio Jean (CriptEnv, AtelieSys, Ana Julia, Átrio, Nexa), baixada em 2026-12-16 e convertida para WebP.
+- **Prévias criadas por nós** (`public/static/projects/{lene-studio-beauty,autogiro,range77}/og.webp`, `scripts/make-og.py`): para os três sites sem og:image, com o logo e uma imagem real de cada site; letras desenhadas na imagem com Playfair Display (OFL, baixada do google/fonts), Inter (OFL, do sistema) e JetBrains Mono (OFL, do repositório do RANGE77). Nenhuma dessas fontes vai para `public/fonts`.
