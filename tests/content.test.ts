@@ -6,9 +6,11 @@ import { PROFILE } from '../src/content/profile.ts';
 import { CONTACT } from '../src/content/contact.ts';
 import { JP } from '../src/content/jp.ts';
 
-test('os 4 casos na ordem do site', () => {
-  assert.deepEqual(CASES.map((c) => c.slug), ['criptenv', 'ateliesys', 'lene-studio-beauty', 'range77']);
-  assert.deepEqual(CASES.map((c) => c.number), [1, 2, 3, 4]);
+test('os 8 casos na ordem do site', () => {
+  assert.deepEqual(CASES.map((c) => c.slug), [
+    'criptenv', 'ateliesys', 'ana-julia-nail-design', 'lene-studio-beauty', 'atrio', 'autogiro', 'nexa', 'range77',
+  ]);
+  assert.deepEqual(CASES.map((c) => c.number), [1, 2, 3, 4, 5, 6, 7, 8]);
 });
 
 test('cada caso tem 2 a 4 pistas, stack e captura que existe', () => {
@@ -17,6 +19,23 @@ test('cada caso tem 2 a 4 pistas, stack e captura que existe', () => {
     assert.ok(c.stack.length >= 2, `${c.slug}: stack`);
     assert.ok(existsSync('public' + c.screenshot.desktop), `${c.slug}: desktop`);
     assert.ok(existsSync('public' + c.screenshot.mobile), `${c.slug}: mobile`);
+  }
+});
+
+test('cada ficha conta a história em 3 a 5 capítulos, com vídeo e provas que existem', () => {
+  for (const c of CASES) {
+    assert.ok(c.story.length >= 3 && c.story.length <= 5, `${c.slug}: capítulos`);
+    assert.ok(Object.values(c.meta).every(Boolean), `${c.slug}: cabeçalho`);
+    const files = [c.reel.video, c.reel.poster];
+    for (const e of [...c.story.flatMap((s) => s.exhibit ?? []), ...c.board]) {
+      assert.ok(e.alt && e.caption, `${c.slug}: ${e.src} sem alt ou legenda`);
+      files.push(e.src);
+      if (e.src.endsWith('.mp4')) {
+        assert.ok(e.poster, `${c.slug}: ${e.src} sem poster`);
+        files.push(e.poster!);
+      }
+    }
+    for (const f of files) assert.ok(existsSync('public' + f), `${c.slug}: ${f}`);
   }
 });
 

@@ -26,7 +26,8 @@ test('o repo está limpo', () => {
   assert.deepEqual(a.unused, []);
   assert.deepEqual(a.spaced, []);
   assert.deepEqual(a.leftovers, []);
-  assert.ok(a.bytes < 12_000_000, `public/static com ${a.bytes} bytes`);
+  // As provas das fichas (vídeos e prints em /static/projects/<slug>/) só carregam quando a ficha abre.
+  assert.ok(a.bytes < 16_000_000, `public/static com ${a.bytes} bytes`);
 });
 
 test('metadados de compartilhamento', () => {

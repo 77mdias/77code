@@ -47,7 +47,8 @@ test('texto que não é JSON ou max_tokens lança erro', async () => {
 
 test('o manual tem os contatos e projetos aprovados e nenhum preço', () => {
   for (const s of ['jean.77mdiasdev@gmail.com', 'wa.me/5518988125925', 'github.com/77mdias', 'linkedin.com/in/jeancmdias',
-    'CriptEnv', 'AtelieSys', 'Lene Studio Beauty', 'RANGE77', 'UNOESTE', 'Presidente Prudente']) {
+    'CriptEnv', 'AtelieSys', 'Ana Julia Nail Design', 'Lene Studio Beauty', 'Átrio', 'AutoGiro', 'Nexa', 'RANGE77',
+    'UNOESTE', 'Presidente Prudente']) {
     assert.ok(FLORA_SYSTEM.includes(s), s);
   }
   assert.doesNotMatch(FLORA_SYSTEM, /R\$\s?\d|US\$\s?\d|\$\d/);
