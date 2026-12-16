@@ -169,8 +169,15 @@ export function Episode({ data, total, scroller, back, next }: Props) {
       .fromTo($(styles.closeSheet), { yPercent: 30, rotation: 4 }, { yPercent: 0, rotation: -1, ease: 'power3.out' }, 0)
       .fromTo($(styles.stamp), { scale: 4, opacity: 0, rotation: 18 }, { scale: 2.2, opacity: 1, rotation: 0, ease: 'back.out(2)' }, 0.3);
 
-    ScrollTrigger.refresh();
-    return () => { dead = true; stage?.destroy(); films.forEach((f) => f.destroy()); };
+    // Recalcula só as travas da ficha: um refresh geral com a ficha aberta remedia também as da página (o leque
+    // atrás dela) e, ao voltar, o leque ficava com as medidas erradas até rolar para cima.
+    const own = () => ScrollTrigger.getAll().filter((t) => t.scroller === scroller);
+    own().forEach((t) => t.refresh());
+    return () => {
+      dead = true; stage?.destroy(); films.forEach((f) => f.destroy());
+      // A ficha fechou (ou trocou de projeto): as travas da página voltam a medir a página como ela é.
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+    };
   }, { dependencies: [reduced, phone, tall, data.slug], scope: root, revertOnUpdate: true });
 
   const [c1, c2, c3, c4] = data.story;

@@ -77,7 +77,9 @@
 
 /* 6. A tira: telas do site correndo para o lado. */
 .stripLabel { position: absolute; z-index: 2; top: 12vh; left: 4vw; padding: 4px 8px; background: var(--red); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
-.track { position: absolute; top: 50%; left: 8vw; display: flex; align-items: center; gap: 4vw; translate: 0 -50%; }
+/* Centralizada pela cena (flex), não por translate: o GSAP zera o translate quando move a tira para o lado. */
+.strip { display: flex; align-items: center; }
+.track { position: relative; display: flex; align-items: center; gap: 4vw; padding-left: 8vw; }
 .shot { flex: none; width: min(44vw, 720px); margin: 0; }
 .shot[data-tall] { width: min(17vw, 280px); }
 .shot img { display: block; width: 100%; height: auto; border: 6px solid var(--paper); }
