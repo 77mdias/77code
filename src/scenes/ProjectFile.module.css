@@ -32,16 +32,16 @@
   cursor: pointer;
 }
 
-/* Próximo projeto: uma dobra larga no fim da ficha; a captura ganha cor quando o visitante aponta. */
+/* Próximo projeto: uma dobra larga no fim da ficha. Texto à esquerda sobre o nanquim; à direita, um quadro do
+   filme do Blender do próximo projeto (fundo escuro), que se funde com a dobra pela máscara. */
 .next {
   position: relative;
   display: grid;
-  align-content: end;
-  justify-items: start;
-  gap: 8px;
-  min-height: clamp(220px, 38vh, 360px);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  min-height: clamp(320px, 54vh, 540px);
   margin-top: clamp(32px, 7vh, 72px);
-  padding: 9% clamp(20px, 4vw, 48px) 7%;
+  padding: 0;
   border: 0;
   background: var(--desk);
   color: var(--paper);
@@ -49,36 +49,36 @@
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  clip-path: polygon(0 0, 100% 9%, 100% 100%, 0 91%);
+  clip-path: polygon(0 0, 100% 7%, 100% 100%, 0 93%);
 }
+.nextText { position: relative; z-index: 1; display: grid; justify-items: start; gap: 14px; padding: 12% clamp(20px, 4vw, 56px); }
+.nextLabel { padding: 5px 8px; background: var(--red); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
+.nextName { font: 700 clamp(64px, 9vw, 168px) / 0.84 var(--f-title); letter-spacing: 0.02em; }
+.nextCase { max-width: 42ch; color: rgb(243 240 232 / 0.78); font: 400 16px / 1.5 var(--f-body); }
+.nextCta { display: inline-flex; gap: 10px; align-items: center; padding-bottom: 6px; border-bottom: 2px solid var(--red); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
+.nextArrow { transition: translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .next img {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  inset: 0 0 0 auto;
+  width: 66%;
   height: 100%;
   object-fit: cover;
-  object-position: left top;
-  filter: grayscale(1) contrast(1.1) brightness(0.25);
+  object-position: center;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 35%);
+  mask-image: linear-gradient(to right, transparent, #000 35%);
+  filter: brightness(0.85);
   transition: filter 0.65s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-/* Em cor, mas ainda escura: o nome em --paper continua legível sobre capturas claras. */
-.next:hover img, .next:focus-visible img { filter: brightness(0.38); scale: 1.04; }
+.next:hover img, .next:focus-visible img { filter: brightness(1); scale: 1.05; }
+.next:hover .nextArrow, .next:focus-visible .nextArrow { translate: 8px 0; }
 .next:focus-visible { outline: 3px solid var(--red); outline-offset: -8px; }
-.nextLabel, .nextName, .nextArrow { position: relative; }
-.nextLabel { padding: 5px 8px; background: var(--red); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
-.nextName { font: 700 var(--t-eyecatch) / 0.82 var(--f-title); letter-spacing: 0.02em; }
-.nextArrow {
-  position: absolute;
-  right: clamp(20px, 4vw, 48px);
-  bottom: 14%;
-  font: 700 clamp(48px, 7vw, 96px) / 1 var(--f-title);
-  transition: translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.next:hover .nextArrow, .next:focus-visible .nextArrow { translate: 16px 0; }
 
+/* Celular: o quadro em cima, o texto embaixo. */
 @media (max-width: 767px) {
-  .next { min-height: 200px; margin-top: 24px; }
-  .nextArrow { display: none; }
+  .next { grid-template-columns: minmax(0, 1fr); min-height: 0; margin-top: 24px; clip-path: polygon(0 0, 100% 3%, 100% 100%, 0 97%); }
+  .next img { position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 16 / 9; -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); }
+  .nextText { padding: 0 20px 36px; margin-top: -12%; }
+  .nextName { font-size: clamp(56px, 16vw, 96px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
