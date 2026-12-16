@@ -32,6 +32,8 @@ export type CaseFile = {
   stack: string[];
   url: string | null;
   screenshot: { desktop: string; mobile: string };
+  // Imagem de prévia de link (og:image) do próprio site, nas dobras do leque; sem ela, a captura.
+  preview?: string;
   meta: { type: string; year: string; role: string; status: string };
   // Prova A: a mesa do Blender com o site rolando no monitor e no celular (scripts/make-reels.py).
   story: Chapter[];
@@ -55,6 +57,7 @@ export const CASES: readonly CaseFile[] = [
     stack: ['Python', 'FastAPI', 'Next.js', 'TypeScript', 'PostgreSQL', 'Docker', 'Cloudflare'],
     url: 'https://criptenv.77mdevseven.tech',
     screenshot: { desktop: '/static/projects/criptenv.jpg', mobile: '/static/projects/criptenv-mobile.jpg' },
+    preview: '/static/projects/criptenv/og.webp',
     meta: { type: 'Open source product (MIT)', year: '2026', role: 'Product, design, code and infrastructure', status: 'Live' },
     story: [
       {
@@ -125,6 +128,7 @@ export const CASES: readonly CaseFile[] = [
     stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'Stripe', 'WhatsApp Cloud API', 'OpenAI', 'Docker'],
     url: 'https://ateliesys.tech',
     screenshot: { desktop: '/static/projects/ateliesys.jpg', mobile: '/static/projects/ateliesys-mobile.jpg' },
+    preview: '/static/projects/ateliesys/og.webp',
     meta: { type: 'SaaS product', year: '2026', role: 'Product, design, code and infrastructure', status: 'Live' },
     story: [
       {
@@ -199,6 +203,7 @@ export const CASES: readonly CaseFile[] = [
       desktop: '/static/projects/ana-julia-nail-design/cover.webp',
       mobile: '/static/projects/ana-julia-nail-design/cover-mobile.webp',
     },
+    preview: '/static/projects/ana-julia-nail-design/og.webp',
     meta: { type: 'Client website', year: '2026', role: 'Art direction, 3D, motion and code', status: 'Live' },
     story: [
       {
@@ -348,6 +353,7 @@ export const CASES: readonly CaseFile[] = [
     stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'GSAP', 'Lenis', 'Three.js', 'Blender', 'Cloudflare Workers'],
     url: 'https://atrio.wdias.tech',
     screenshot: { desktop: '/static/projects/atrio/cover.webp', mobile: '/static/projects/atrio/cover-mobile.webp' },
+    preview: '/static/projects/atrio/og.webp',
     meta: { type: 'Product landing page', year: '2026', role: 'Art direction, 3D, motion and code', status: 'Live' },
     story: [
       {
@@ -495,6 +501,7 @@ export const CASES: readonly CaseFile[] = [
     stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'vinext', 'Cloudflare Workers', 'Blender', 'HyperFrames'],
     url: 'https://nexa.wdias.tech/en',
     screenshot: { desktop: '/static/projects/nexa/cover.webp', mobile: '/static/projects/nexa/cover-mobile.webp' },
+    preview: '/static/projects/nexa/og.webp',
     meta: { type: 'Company website', year: '2026', role: 'Design system, design and code', status: 'Live' },
     story: [
       {
