@@ -2,7 +2,7 @@
 .helix {
   /* Raio da espiral e altura que as telas ocupam nela. */
   --r: min(30vh, 36vw);
-  --h: 120vh;
+  --h: 160vh; /* 16 telas: 10vh entre uma e outra, 40vh entre as da mesma face */
   position: relative;
   display: grid;
   place-items: center;

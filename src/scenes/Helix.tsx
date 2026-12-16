@@ -10,16 +10,18 @@ import styles from './Helix.module.css';
 registerGsap();
 
 // Hélice 3D de telas (DESIGN_V2.md §8.5), em CSS 3D: sem WebGL e sem dependência nova.
-// Uma tela por projeto, alternando captura de computador e de celular, subindo em espiral com a rolagem.
-// Com duas por projeto (16) as vizinhas ficavam a 42° e se atravessavam; com 8 ficam a 85° e com folga.
-const SCREENS = CASES.map((c, i) => (i % 2
-  ? { key: `${c.slug}-m`, src: c.screenshot.mobile, tall: true }
-  : { key: `${c.slug}-d`, src: c.screenshot.desktop, tall: false }));
-const TURNS = 1.9; // voltas que as telas ocupam na espiral
+// Duas telas por projeto (computador e celular), subindo em espiral conforme a rolagem.
+const SCREENS = CASES.flatMap((c) => [
+  { key: `${c.slug}-d`, src: c.screenshot.desktop, tall: false },
+  { key: `${c.slug}-m`, src: c.screenshot.mobile, tall: true },
+]);
+// Voltas que as telas ocupam: com 16 telas, 3,8 voltas deixam 85° entre vizinhas (com 1,9 eram 42° e uma
+// atravessava a outra). As que caem na mesma face, 4 posições adiante, ficam separadas pela altura (--h).
+const TURNS = 3.8;
 const SPIN = 684; // giro total durante o trecho preso (3,8π)
 // Em alturas de tela: a espiral começa abaixo da cena e termina acima dela.
-const FROM = 1.5;
-const TO = -1.65;
+const FROM = 1.75;
+const TO = -1.95;
 const TEXT_OUT = 0.35;
 
 const angleOf = (i: number) => (i / SCREENS.length) * TURNS * 360;
