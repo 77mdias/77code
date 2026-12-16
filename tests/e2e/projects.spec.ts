@@ -11,7 +11,7 @@ const file = (page: Page) => page.getByTestId('project-file');
 // Qual dobra a rolagem abriu (-1: nenhuma).
 const active = (page: Page) => folds(page).evaluateAll((els) => els.findIndex((e) => e.hasAttribute('data-active')));
 
-test('os 4 projetos aparecem na ordem, com nome, resumo e botão para a ficha', async ({ page }) => {
+test('os projetos aparecem na ordem, com nome, resumo e botão para a ficha', async ({ page }) => {
   await page.goto('/');
   await waitLoader(page);
   await expect(folds(page)).toHaveCount(CASES.length);
@@ -44,7 +44,7 @@ test('a dobra aberta é mais larga que as outras; passar o mouse abre outra', as
   await expect.poll(async () => { const w = await widths(); return w[2] > w[0] * 2; }, { timeout: 3000 }).toBe(true);
   // Com o mouse em cima o leque está inclinado em 3D: o clique tem que continuar chegando no link.
   await folds(page).nth(2).locator('button').click();
-  await expect(file(page).locator('h2')).toHaveText('LENE STUDIO BEAUTY');
+  await expect(file(page).locator('h2')).toHaveText(CASES[2].name);
 });
 
 test('clicar abre a ficha do projeto; voltar fecha', async ({ page }) => {
@@ -59,6 +59,14 @@ test('clicar abre a ficha do projeto; voltar fecha', async ({ page }) => {
   await expect(file(page).locator('h2')).toHaveText('ATELIESYS');
   await expect(file(page)).toContainText(CASES[1].solution);
   await expect(file(page).locator('ul[aria-label="Stack"] > li')).toHaveText(CASES[1].stack);
+  // A ficha conta a história: cabeçalho do dossiê, vídeo do Blender, capítulos e o mural de provas.
+  await expect(file(page).locator('dl dd')).toHaveText(Object.values(CASES[1].meta));
+  await expect(file(page).locator(`video[src="${CASES[1].reel.video}"]`)).toHaveCount(1);
+  await expect(file(page).locator('#project-story + ol > li h4')).toHaveText(CASES[1].story.map((c) => c.title));
+  await expect(file(page).getByText('Exhibit', { exact: false })).toHaveCount(
+    1 + CASES[1].story.filter((c) => c.exhibit).length + CASES[1].board.length);
+  // O vídeo toca quando aparece na ficha (está no topo).
+  await expect.poll(() => file(page).locator('video').first().evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
   const link = file(page).getByRole('link', { name: 'View the site' });
   await expect(link).toHaveAttribute('href', CASES[1].url!);
   expect((await link.getAttribute('rel'))!.split(/\s+/)).toContain('noopener');
@@ -100,6 +108,8 @@ test('o fim da ficha leva ao próximo projeto, e o último volta ao primeiro', a
     await expect(next).toContainText(c.name);
     await next.click();
     await expect(file(page).locator('h2')).toHaveText(c.name);
+    // O foco vai para o nome do projeto novo (o botão do fim saiu de cena).
+    await expect(file(page).locator('h2')).toBeFocused();
     // A ficha nova começa do topo.
     await expect.poll(() => file(page).evaluate((d) => d.scrollTop)).toBe(0);
   }
@@ -115,6 +125,18 @@ test('menos movimento: sem pin, sem chuva, todos os resumos à mostra', async ({
   expect(await isPinned(page, '#projects')).toBe(false);
   await expect(page.locator('#projects canvas')).toHaveCount(0);
   expect(await folds(page).evaluateAll((els) => els.every((e) => e.hasAttribute('data-active')))).toBe(true);
+});
+
+test('menos movimento: a ficha não toca vídeo sozinha e os quadros já estão à mostra', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await waitLoader(page);
+  await folds(page).nth(0).locator('button').click();
+  const video = file(page).locator('video').first();
+  await expect(video).toHaveAttribute('controls', '');
+  expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  const clip = await file(page).locator('[data-reveal] > *').first().evaluate((e) => getComputedStyle(e).clipPath);
+  expect(clip).toBe('none');
 });
 
 test('celular: o leque cabe na largura e o toque abre a ficha', async ({ page }) => {
