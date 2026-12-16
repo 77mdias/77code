@@ -95,7 +95,8 @@
 .spine {
   top: 58%;
   left: 50%;
-  font: 600 clamp(40px, 5.4vw, 84px) / 1 var(--f-title);
+  /* Nome longo encolhe para caber em pé na dobra (Humane: ~0.4em por letra). */
+  font: 600 min(clamp(40px, 5.4vw, 84px), calc(80cqh / (var(--len) * 0.4))) / 1 var(--f-title);
   letter-spacing: 0.04em;
   white-space: nowrap;
   transform: translate(-50%, -50%) skewY(var(--slope)) rotate(90deg);
@@ -141,14 +142,17 @@
 
 /* Celular: o leque fica em pé, uma dobra por linha, com as bordas inclinadas dos lados. */
 @media (max-width: 767px) {
-  .folds { flex-direction: column; height: min(68svh, 620px); transform: rotate(-2deg); }
+  /* Área segura menos título e respiros: com 8 dobras a última passava da borda de baixo. */
+  .folds { flex-direction: column; height: min(calc(var(--safe-h) - 210px), 640px); transform: rotate(-2deg); }
+  /* Aberta no celular: alta o bastante para nome, resumo e botão (com 8 dobras, 3× cortava o nome). */
+  .folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible) { flex: 5; }
   .fold { margin: 0 0 -1px; clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%); }
   .fold:nth-child(even) { clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); }
   .shot { inset: 0; width: 100%; }
   .num { top: 50%; left: 9%; transform: translateY(-50%); }
-  .spine { top: 50%; left: 22%; font-size: 44px; transform: translateY(-50%); }
+  .spine { top: 50%; left: 22%; font-size: min(36px, 70cqh, calc(74cqw / (var(--len) * 0.4))); transform: translateY(-50%); }
   .body { width: 100%; padding: 14px 9% 18px; gap: 6px; }
-  .name { font-size: 48px; }
+  .name { font-size: min(44px, calc(82cqw / (var(--len) * 0.4))); }
   .summary { font-size: 14px; line-height: 1.35; }
   .folds:not(:hover, :focus-within) .fold[data-active] .num, .fold:has(:focus-visible) .num { top: 14%; transform: none; }
 }
