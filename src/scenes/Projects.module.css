@@ -122,10 +122,19 @@
 
 /* Estado aberto: mesmas três condições da largura (rolagem, foco, ponteiro). */
 .folds:not(:hover, :focus-within) .fold[data-active] .shot, .fold:has(:focus-visible) .shot { filter: none; }
+/* Aberta: a prévia de link inteira, alinhada no topo (fechada, ela é recortada numa faixa). O !important vence
+   o deslocamento de parallax que o GSAP escreve no style, que tirava a imagem do alinhamento. */
+.folds:not(:hover, :focus-within) .fold[data-active] .shot, .fold:has(:focus-visible) .shot {
+  inset: 0;
+  width: 100%;
+  object-fit: contain;
+  object-position: center top;
+  transform: none !important;
+}
 .folds:not(:hover, :focus-within) .fold[data-active] .spine, .fold:has(:focus-visible) .spine { clip-path: inset(0 0 100% 0); }
 .folds:not(:hover, :focus-within) .fold[data-active] .body, .fold:has(:focus-visible) .body { clip-path: inset(-10%); transition-delay: 0.15s; }
 @media (hover: hover) {
-  .fold:hover .shot { filter: none; }
+  .fold:hover .shot { filter: none; inset: 0; width: 100%; object-fit: contain; object-position: center top; transform: none !important; }
   .fold:hover .spine { clip-path: inset(0 0 100% 0); }
   .fold:hover .body { clip-path: inset(-10%); transition-delay: 0.15s; }
 }
