@@ -60,7 +60,8 @@ export function Helix() {
     if (built.current) ScrollTrigger.sort();
     built.current = true;
     ScrollTrigger.create({
-      trigger: el, start: 'top top', end: '+=380%', pin: true, scrub: true,
+      // 6,8 telas: com 3,8 o giro de 980° passava rápido demais (Jean, 2026-12-16).
+      trigger: el, start: 'top top', end: '+=680%', pin: true, scrub: true,
       onUpdate: (s) => draw(s.progress), onRefresh: (s) => draw(s.progress),
     });
   }, { dependencies: [reduced], scope: root, revertOnUpdate: true });
