@@ -6,7 +6,8 @@ extras em volta (originais da Meshy, geometria Ultra e textura 8K, em design/mes
 estações, uma por passo do capítulo. Render em EEVEE com raytracing (ou Cycles com --cycles).
 Saída: public/static/projects/<slug>/film-w (1600×900, 150 quadros) e film-t (810×1440, 110 quadros).
 
-Uso: blender -b --python scripts/make-film.py -- <slug> [--still] [--samples N] [--cycles]
+Uso: blender -b --python scripts/make-film.py -- <slug> [--still] [--samples N] [--cycles] [--open]
+  --open: a abertura da ficha (só o modelo no pedestal girando, 90 quadros largos e 70 em pé → open-w|open-t/).
   --cycles: Cycles na GPU em vez do EEVEE (mais realista, ~23 s por quadro e ~3 GB de RAM).
   --still: só 4 quadros (um por estação) de cada enquadramento em design/capturas/projetos/<slug>/film-still-*.png
 """
@@ -27,6 +28,7 @@ SLUG = args[0]
 STILL = "--still" in args
 SAMPLES = int(args[args.index("--samples") + 1]) if "--samples" in args else 96
 CYCLES = "--cycles" in args
+OPEN = "--open" in args  # abertura da ficha: só o modelo no pedestal, girando, com a câmera chegando perto
 MESHY = ROOT / "design/meshy"
 CAP = ROOT / "design/capturas/projetos" / SLUG
 CAP.mkdir(parents=True, exist_ok=True)
@@ -40,8 +42,11 @@ CONFIG = {
     "autogiro": {"hero": (MESHY / "autogiro/model.glb", 2.6), "props": [(MESHY / "autogiro-key/model.glb", 0.5, (-1.4, -1.3, 35))]},
     "nexa": {"hero": (MESHY / "nexa/model.glb", 1.7), "props": [(MESHY / "nexa-arm/model.glb", 1.3, (-2.7, 0.9, 30))]},
     "range77": {"hero": (MESHY / "range77/model.glb", 1.3), "props": [(MESHY / "range77-mouse/model.glb", 0.5, (-1.4, -1.3, -20))]},
+    # Átrio: só a abertura (o filme é o "Como funciona" do próprio site).
+    "atrio": {"hero": (Path.home() / "projects/atrio/public/models/house.glb", 1.7),
+              "props": [(Path.home() / "projects/atrio/public/models/key.glb", 0.7, (-1.5, -1.2, 20))]},
 }
-if SLUG not in CONFIG:
+if SLUG not in CONFIG or (SLUG == "atrio" and not OPEN):
     # Átrio e Ana Julia usam o filme do Blender do próprio projeto (reamostrado), não uma cena nova.
     sys.exit(f"{SLUG}: usa o filme do próprio projeto")
 cfg = CONFIG[SLUG]
@@ -169,9 +174,10 @@ scene.collection.objects.link(fio)
 
 hero_path, hero_size = cfg["hero"]
 hero = place(hero_path, hero_size, (HERO_AT.x, HERO_AT.y, 0.12), yaw=-25)
+extras = []
 for path, size, (x, y, yaw) in cfg["props"]:
     if path.exists():
-        place(path, size, (x, y, 0), yaw=yaw)
+        extras.append(place(path, size, (x, y, 0), yaw=yaw))
     else:
         print("sem o extra (ainda não baixado):", path)
 
@@ -299,11 +305,44 @@ scene.render.image_settings.file_format = "PNG"
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
 
-FORMATS = (("w", 1600, 900, 150), ("t", 810, 1440, 110))
+def animate_open(v, n):
+    """Abertura: o modelo gira 120° e a câmera vem de longe, à esquerda, até perto, à direita.
+    No largo o modelo fica à direita (o nome da ficha ocupa a esquerda); em pé, na metade de cima."""
+    for o in (cam, target, hero):
+        o.animation_data_clear()
+    k = 1.0 if v == "w" else 1.35
+    for frame, ang, dist, up in ((1, -40, 6.4, 0.9), (n, 25, 3.4, 0.35)):
+        a = math.radians(ang)
+        cam.location = (H.x + math.sin(a) * dist * k, H.y - math.cos(a) * dist * k, HC + up)
+        target.location = (H.x, H.y, HC)
+        cam.keyframe_insert("location", frame=frame)
+        target.keyframe_insert("location", frame=frame)
+    cam.data.lens = 40 if v == "w" else 32
+    cam.data.shift_x = -0.18 if v == "w" else 0
+    cam.data.shift_y = 0 if v == "w" else -0.14
+    base = hero.rotation_euler.z
+    hero.keyframe_insert("rotation_euler", frame=1)
+    hero.rotation_euler.z = base + math.radians(120)
+    hero.keyframe_insert("rotation_euler", frame=n)
+    hero.rotation_euler.z = base
+
+
+if OPEN:
+    # Só o modelo e o pedestal: mesa, telas, celular, fio da mesa e extras saem do quadro.
+    for o in bpy.data.objects:
+        mats = [m.name for m in (o.data.materials if o.type == "MESH" else []) if m]
+        if o.name in {"monitor", "pe", "base", "celular", "fio-caso"} or any(m.startswith("site-") for m in mats):
+            o.hide_render = True
+    for root in extras:
+        for o in [root, *root.children_recursive]:
+            o.hide_render = True
+
+KIND = "open" if OPEN else "film"
+FORMATS = (("w", 1600, 900, 90), ("t", 810, 1440, 70)) if OPEN else (("w", 1600, 900, 150), ("t", 810, 1440, 110))
 for v, w, h, n in FORMATS:
     scene.render.resolution_x, scene.render.resolution_y = w, h
     scene.frame_start, scene.frame_end = 1, n
-    animate(v, n)
+    (animate_open if OPEN else animate)(v, n)
     # o site rola nas telas ao longo do filme inteiro
     for mname in ("site-desktop", "site-celular"):
         node = next(nd for nd in bpy.data.materials[mname].node_tree.nodes if nd.type == "TEX_IMAGE")
@@ -311,13 +350,13 @@ for v, w, h, n in FORMATS:
     if STILL:
         for f in (1, round(1 + (n - 1) / 3), round(1 + 2 * (n - 1) / 3), n):
             scene.frame_set(f)
-            scene.render.filepath = str(CAP / f"film-still-{v}-{f}.png")
+            scene.render.filepath = str(CAP / f"{KIND}-still-{v}-{f}.png")
             bpy.ops.render.render(write_still=True)
         continue
-    tmp = CAP / f"film-{v}"
+    tmp = CAP / f"{KIND}-{v}"
     scene.render.filepath = str(tmp / "f_")  # sem apagar: os quadros que já existem ficam
     bpy.ops.render.render(animation=True)
-    out = ROOT / "public/static/projects" / SLUG / f"film-{v}"
+    out = ROOT / "public/static/projects" / SLUG / f"{KIND}-{v}"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     for k in range(1, n + 1):

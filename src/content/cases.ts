@@ -12,8 +12,9 @@ export type FrameFilm = { wide: Frames; tall: Frames; beats: Beat[] };
 // Ficha contada na rolagem: cenas presas na ordem da história (os capítulos de `story` dão o texto).
 // abertura em 3D → o caso (fotos) → a identidade (máscara que cresce) → filme do Blender → mergulho no site.
 export type Episode = {
-  // abertura 3D (Three.js): as unhas do site da Ana ou o modelo do projeto (versão leve do original da Meshy)
-  stage: { kind: 'nails'; nail: string; bottle: string } | { kind: 'model'; src: string };
+  // abertura: as unhas 3D do site da Ana (Three.js) ou o filme do Blender do modelo do projeto girando no pedestal
+  // (scripts/make-film.py --open). O modelo em tempo real no navegador ficou feio demais (Jean, 2026-12-16).
+  stage: { kind: 'nails'; nail: string; bottle: string } | { kind: 'film'; wide: Frames; tall: Frames };
   photos: Exhibit[];
   reveal: { image: string; imageTall: string; logo?: string; alt: string };
   palette: string[];
@@ -79,7 +80,7 @@ export const CASES: readonly CaseFile[] = [
       },
     ],
     episode: {
-      stage: { kind: 'model', src: '/static/projects/criptenv/model.glb' },
+      stage: { kind: 'film', wide: frames('/static/projects/criptenv/open-w/', 90), tall: frames('/static/projects/criptenv/open-t/', 70) },
       palette: ['#FAFBFA', '#181817', '#95A16E', '#BED2BC', '#605F5C'],
       photos: [
         { src: '/static/projects/criptenv/home-mobile.webp', tall: true, alt: 'CriptEnv landing on a phone', caption: 'The landing on a phone.' },
@@ -150,7 +151,7 @@ export const CASES: readonly CaseFile[] = [
       },
     ],
     episode: {
-      stage: { kind: 'model', src: '/static/projects/ateliesys/model.glb' },
+      stage: { kind: 'film', wide: frames('/static/projects/ateliesys/open-w/', 90), tall: frames('/static/projects/ateliesys/open-t/', 70) },
       palette: ['#F9F0ED', '#2A272B', '#965066', '#B8A7AA', '#937C83'],
       photos: [
         { src: '/static/projects/ateliesys/booking.webp', tall: true, alt: 'Public booking page of the demo studio on a phone, with day and time slots', caption: 'The public booking link of the demo studio: service, day, time.' },
@@ -302,7 +303,7 @@ export const CASES: readonly CaseFile[] = [
       },
     ],
     episode: {
-      stage: { kind: 'model', src: '/static/projects/lene-studio-beauty/model.glb' },
+      stage: { kind: 'film', wide: frames('/static/projects/lene-studio-beauty/open-w/', 90), tall: frames('/static/projects/lene-studio-beauty/open-t/', 70) },
       palette: ['#F8F5F4', '#251B1A', '#8B5657', '#948C79', '#594A43'],
       photos: [
         { src: '/static/projects/lene-studio-beauty/chat-mobile.webp', tall: true, alt: 'Lene Studio Beauty services on a phone, with the floating WhatsApp button', caption: 'The floating chat button follows the visitor on every screen.' },
@@ -376,7 +377,7 @@ export const CASES: readonly CaseFile[] = [
       },
     ],
     episode: {
-      stage: { kind: 'model', src: '/static/projects/atrio/house.glb' },
+      stage: { kind: 'film', wide: frames('/static/projects/atrio/open-w/', 90), tall: frames('/static/projects/atrio/open-t/', 70) },
       palette: ['#F2EFE7', '#46443B', '#7E8379', '#9B8C70', '#C4C2B5'],
       photos: [
         { src: '/static/projects/atrio/chat-mobile.webp', tall: true, alt: 'Átrio section with Sofia’s WhatsApp conversation on a phone', caption: 'A conversation, not a form: Sofia’s chat, on a phone.' },
@@ -451,7 +452,7 @@ export const CASES: readonly CaseFile[] = [
       },
     ],
     episode: {
-      stage: { kind: 'model', src: '/static/projects/autogiro/model.glb' },
+      stage: { kind: 'film', wide: frames('/static/projects/autogiro/open-w/', 90), tall: frames('/static/projects/autogiro/open-t/', 70) },
       palette: ['#F4F7FA', '#070E16', '#336FB2', '#648FBE', '#35475A'],
       photos: [
         { src: '/static/projects/autogiro/features-mobile.webp', tall: true, alt: 'AutoGiro landing on a phone listing what it does, in large text', caption: 'Large text and big buttons, on purpose.' },
@@ -525,7 +526,7 @@ export const CASES: readonly CaseFile[] = [
       },
     ],
     episode: {
-      stage: { kind: 'model', src: '/static/projects/nexa/model.glb' },
+      stage: { kind: 'film', wide: frames('/static/projects/nexa/open-w/', 90), tall: frames('/static/projects/nexa/open-t/', 70) },
       palette: ['#0C111A', '#F4F6F8', '#20A3F1', '#316AA5', '#2E4056'],
       photos: [
         { src: '/static/projects/nexa/process-mobile.webp', tall: true, alt: 'Nexa process steps linked by a wire, on a phone', caption: 'The wire on a phone: from the first chat to delivery.' },
@@ -599,7 +600,7 @@ export const CASES: readonly CaseFile[] = [
       },
     ],
     episode: {
-      stage: { kind: 'model', src: '/static/projects/range77/model.glb' },
+      stage: { kind: 'film', wide: frames('/static/projects/range77/open-w/', 90), tall: frames('/static/projects/range77/open-t/', 70) },
       palette: ['#F7F8F8', '#4E4E4B', '#E5E73C', '#CECEB4', '#AEAEAD'],
       photos: [
         { src: '/static/projects/range77/player-mobile.webp', tall: true, alt: 'RANGE77 demo player report on a phone', caption: 'The report on a phone, flagged as simulated data.' },

@@ -83,16 +83,22 @@ export function Episode({ data, total, scroller, back, next }: Props) {
     const enter = (section: HTMLElement) => gsap.timeline({ defaults: { ease: 'none' },
       scrollTrigger: { trigger: section, scroller, start: 'top bottom', end: 'top top', scrub: true } });
 
-    // 1. Abertura: o nome sobe palavra a palavra de dentro de um corte; a rolagem abre o leque 3D.
+    // 1. Abertura: o nome sobe palavra a palavra de dentro de um corte; a rolagem gira o modelo (filme ou 3D).
     let stage: { progress(p: number): void; destroy(): void } | null = null;
     let dead = false;
     const gl = $(styles.gl) as unknown as HTMLCanvasElement;
     const st = ep.stage;
-    (st.kind === 'nails'
-      ? import('./nails3d.ts').then(({ startNails }) => startNails(gl, { nail: st.nail, bottle: st.bottle }))
-      : import('./model3d.ts').then(({ startModel }) => startModel(gl, st.src)))
-      .then((s) => { if (dead) s.destroy(); else { stage = s; el.dataset.gl = 'on'; } })
-      .catch(() => { el.dataset.gl = 'off'; }); // sem WebGL: fica a imagem parada embaixo
+    if (st.kind === 'film') {
+      // Filme do Blender do modelo girando: a rolagem do pin passa os quadros.
+      const film = createFilm(gl, tall ? st.tall : st.wide);
+      film.start();
+      stage = film;
+      el.dataset.gl = 'on';
+    } else {
+      import('./nails3d.ts').then(({ startNails }) => startNails(gl, { nail: st.nail, bottle: st.bottle }))
+        .then((s) => { if (dead) s.destroy(); else { stage = s; el.dataset.gl = 'on'; } })
+        .catch(() => { el.dataset.gl = 'off'; }); // sem WebGL: fica a imagem parada embaixo
+    }
     gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { ...pin($(styles.open), '170%'), onUpdate: (st) => stage?.progress(st.progress) } })
       .fromTo($$(styles.word), { yPercent: 110 }, { yPercent: 0, stagger: 0.04, duration: 0.18, ease: 'power3.out' }, 0)
       .fromTo($(styles.meta), { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.2 }, 0.12)
@@ -186,7 +192,8 @@ export function Episode({ data, total, scroller, back, next }: Props) {
       {back}
 
       <section className={styles.open}>
-        <img className={styles.poster} src={ep.reveal.image} alt="" />
+        <img className={styles.poster} alt=""
+          src={ep.stage.kind === 'film' ? frameSrc(tall ? ep.stage.tall : ep.stage.wide, (tall ? ep.stage.tall : ep.stage.wide).count) : ep.reveal.image} />
         {!reduced && <canvas className={styles.gl} aria-hidden="true" />}
         <div className={styles.openText}>
           <RedLabel>File {pad(data.number)} / {pad(total)}</RedLabel>
