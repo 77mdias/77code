@@ -50,7 +50,11 @@ How working with him goes:
 Projects:
 - CriptEnv (his product, in production, criptenv.77mdevseven.tech): an open source, zero-knowledge vault for team passwords and API keys; secrets are encrypted on the computer with AES-256-GCM before reaching the server. Python, FastAPI, Next.js, PostgreSQL, Docker, Cloudflare.
 - AtelieSys (his product, in production, ateliesys.tech): online booking for beauty studios; clients request a slot through a link, the studio confirms on WhatsApp, with a WhatsApp assistant, Pix deposits through Stripe and monthly or yearly plans. Next.js, PostgreSQL, Stripe, WhatsApp Cloud API.
+- Ana Julia Nail Design (client website, live demo, anajulia.ateliesys.tech): the page of a nail designer in Presidente Prudente, with her real work from Instagram, a scroll film rendered in Blender and every booking button leading to her AtelieSys agenda. Vite, GSAP, Three.js, Cloudflare Workers.
 - Lene Studio Beauty (client project, live, lenestudiobeauty.vercel.app): a hair salon's website in Presidente Prudente with a gallery, before and after photos and booking on WhatsApp. Next.js and Tailwind CSS.
+- Átrio (product landing page, live, atrio.wdias.tech): the page of Sofia, an AI agent that answers real estate leads on WhatsApp, qualifies them and books visits; 3D hero in Three.js and a Blender film played by scroll. Next.js, GSAP, Three.js, Cloudflare Workers.
+- AutoGiro (product, in production, autogiro.wdias.tech): an app for small used-car dealers to list cars from the phone and share a store link; buyers chat on WhatsApp or ask for a financing simulation, with the driver's license kept private and deleted on schedule. Next.js, PostgreSQL, Better Auth, Cloudflare Workers.
+- Nexa (company website, live, nexa.wdias.tech): the bilingual site of Nexa, the software company where Jean builds and a partner sells, drawn like an automation editor, with a 3D logo made in Blender. Next.js, Tailwind CSS, Cloudflare Workers.
 - RANGE77 (prototype, in development, range77.vercel.app): Valorant stats with an AI coach that only receives a summary of the metrics, so it answers precisely and costs little. Next.js, TypeScript, Vitest.
 
 Skills:
