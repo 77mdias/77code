@@ -61,7 +61,7 @@ test('clicar abre a ficha do projeto; voltar fecha', async ({ page }) => {
   await expect(file(page).locator('ul[aria-label="Stack"] > li')).toHaveText(CASES[1].stack);
   // A ficha conta a história: cabeçalho do dossiê, vídeo do Blender, capítulos e o mural de provas.
   await expect(file(page).locator('dl dd')).toHaveText(Object.values(CASES[1].meta));
-  await expect(file(page).locator(`video[src="${CASES[1].reel.video}"]`)).toHaveCount(1);
+  await expect(file(page).locator(`video[src="${CASES[1].reel!.video}"]`)).toHaveCount(1);
   await expect(file(page).locator('#project-story + ol > li h4')).toHaveText(CASES[1].story.map((c) => c.title));
   await expect(file(page).getByText('Exhibit', { exact: false })).toHaveCount(
     1 + CASES[1].story.filter((c) => c.exhibit).length + CASES[1].board.length);
@@ -137,6 +137,36 @@ test('menos movimento: a ficha não toca vídeo sozinha e os quadros já estão 
   expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
   const clip = await file(page).locator('[data-reveal] > *').first().evaluate((e) => getComputedStyle(e).clipPath);
   expect(clip).toBe('none');
+});
+
+test('a ficha da Ana Julia é um episódio: cenas presas, 3D e filmes que andam com a rolagem', async ({ page }) => {
+  const w = watch(page);
+  await page.goto('/');
+  await waitLoader(page);
+  await scrollThrough(page, '#projects', 0.5);
+  const i = CASES.findIndex((c) => c.episode);
+  await folds(page).nth(i).locator('button').click();
+  await expect(file(page).locator('h2')).toHaveText(CASES[i].name);
+  // abertura em WebGL + os dois filmes do Blender
+  await expect(file(page).locator('canvas')).toHaveCount(3);
+  expect(await file(page).evaluate((d) => d.querySelectorAll('.pin-spacer').length)).toBeGreaterThanOrEqual(5);
+  // rolar a ficha leva até o filme do ritual e acende outro passo
+  const film = file(page).locator('[data-film] ol').first();
+  await file(page).evaluate((d) => { d.scrollTop = d.querySelectorAll('.pin-spacer')[3].getBoundingClientRect().top + d.scrollTop; });
+  await page.mouse.move(700, 450);
+  for (let k = 0; k < 20; k++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(40); }
+  await expect.poll(() => film.evaluate((ol) => [...ol.children].findIndex((li) => li.hasAttribute('data-on')))).toBeGreaterThan(0);
+  expect(w.errors).toEqual([]);
+  expect(w.bad).toEqual([]);
+});
+
+test('menos movimento: o episódio aparece pronto, sem 3D nem pin', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await waitLoader(page);
+  await folds(page).nth(CASES.findIndex((c) => c.episode)).locator('button').click();
+  await expect(file(page).locator('canvas')).toHaveCount(0);
+  expect(await file(page).evaluate((d) => d.querySelectorAll('.pin-spacer').length)).toBe(0);
 });
 
 test('celular: o leque cabe na largura e o toque abre a ficha', async ({ page }) => {

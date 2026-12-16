@@ -26,7 +26,10 @@ test('cada ficha conta a história em 3 a 5 capítulos, com vídeo e provas que 
   for (const c of CASES) {
     assert.ok(c.story.length >= 3 && c.story.length <= 5, `${c.slug}: capítulos`);
     assert.ok(Object.values(c.meta).every(Boolean), `${c.slug}: cabeçalho`);
-    const files = [c.reel.video, c.reel.poster];
+    // Ficha antiga: vídeo de abertura; ficha contada na rolagem (episode): modelos, filmes e fotos.
+    const files = c.reel ? [c.reel.video, c.reel.poster] : [];
+    assert.ok(c.reel || c.episode, `${c.slug}: sem vídeo nem episódio`);
+    if (c.episode) files.push(c.episode.models.nail, c.episode.models.bottle, c.episode.reveal.image, c.episode.reveal.imageTall, ...c.episode.photos.map((p) => p.src), ...c.episode.strip.map((p) => p.src));
     for (const e of [...c.story.flatMap((s) => s.exhibit ?? []), ...c.board]) {
       assert.ok(e.alt && e.caption, `${c.slug}: ${e.src} sem alt ou legenda`);
       files.push(e.src);

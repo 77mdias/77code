@@ -2,6 +2,24 @@
 export type Exhibit = { src: string; alt: string; caption: string; tall?: boolean; poster?: string };
 export type Chapter = { title: string; text: string; exhibit?: Exhibit };
 
+// Filme por rolagem: pasta com 001.webp…NNN.webp. Escrito como frames(pasta, N) para o
+// scripts/check-assets.mjs conferir cada quadro.
+export type Frames = { dir: string; count: number };
+const frames = (dir: string, count: number): Frames => ({ dir, count });
+export type Beat = { title: string; text: string };
+export type FrameFilm = { wide: Frames; tall: Frames; beats: Beat[] };
+
+// Ficha contada na rolagem: cenas presas na ordem da história (os capítulos de `story` dão o texto).
+// abertura em 3D → o caso (fotos) → a identidade (máscara que cresce) → filme do Blender → mergulho no site.
+export type Episode = {
+  models: { nail: string; bottle: string }; // abertura 3D (Three.js)
+  photos: Exhibit[];
+  reveal: { image: string; imageTall: string; logo: string; alt: string };
+  ritual: FrameFilm;
+  dive: FrameFilm;
+  strip: Exhibit[];
+};
+
 export type CaseFile = {
   slug: 'criptenv' | 'ateliesys' | 'ana-julia-nail-design' | 'lene-studio-beauty' | 'atrio' | 'autogiro' | 'nexa' | 'range77';
   number: number;
@@ -14,9 +32,10 @@ export type CaseFile = {
   screenshot: { desktop: string; mobile: string };
   meta: { type: string; year: string; role: string; status: string };
   // Prova A: a mesa do Blender com o site rolando no monitor e no celular (scripts/make-reels.py).
-  reel: { video: string; poster: string };
+  reel?: { video: string; poster: string }; // a ficha contada na rolagem (episode) não usa
   story: Chapter[];
   board: Exhibit[];
+  episode?: Episode;
 };
 
 // Fatos tirados das notas do projeto e dos repositórios (2026-12-16); nada de pesquisa, métrica ou depoimento inventado.
@@ -207,68 +226,62 @@ export const CASES: readonly CaseFile[] = [
       mobile: '/static/projects/ana-julia-nail-design/cover-mobile.webp',
     },
     meta: { type: 'Client website', year: '2026', role: 'Art direction, 3D, motion and code', status: 'Live' },
-    reel: {
-      video: '/static/projects/ana-julia-nail-design/reel.mp4',
-      poster: '/static/projects/ana-julia-nail-design/reel.webp',
-    },
     story: [
       {
         title: 'Real content only',
-        text: 'The brief was simple: only what is true. Sixteen photos and twelve captions came from her public posts, and the services and durations from her booking page. There are no made-up reviews and no generated people, and the footer says which images are illustrations.',
-        exhibit: {
-          src: '/static/projects/ana-julia-nail-design/gallery.webp',
-          alt: 'Gallery section with photos of Ana Julia’s nail work in oval and arch frames',
-          caption: 'Straight from her profile: real work, real captions.',
-        },
+        text: 'The brief was simple: only what is true. Sixteen photos and twelve captions came from her public posts, and the services and durations from her booking page. There are no made-up reviews and no generated people, and the footer says which images are illustrations.'
       },
       {
         title: 'The oval',
-        text: 'The art direction grew from the oval in her logo: double oval frames, arch masks and the four-point star as a marker. The palette is cream, deep wine and rose gold, with Bodoni Moda for headlines and Jost for text. I redrew her logo as a vector monogram, because the thin letters of the original got lost at icon size.',
-        exhibit: {
-          src: '/static/projects/ana-julia-nail-design/hero-mobile.webp',
-          tall: true,
-          alt: 'Ana Julia landing on a phone, with a photo of her work in an arch frame on deep wine',
-          caption: 'Arch frames on deep wine: the oval of her logo, on a phone.',
-        },
+        text: 'The art direction grew from the oval in her logo: double oval frames, arch masks and the four-point star as a marker. The palette is cream, deep wine and rose gold, with Bodoni Moda for headlines and Jost for text. I redrew her logo as a vector monogram, because the thin letters of the original got lost at icon size.'
       },
       {
         title: 'The ritual film',
-        text: 'The film was rendered in Blender as 180 wide frames for desktop and 120 tall frames for phones, with three models made in Meshy: the nail lamp, a polish bottle and a gel jar. The 3D nails in the hero are a procedural mesh, so they stay light. The film background is the exact page color, so the frames melt into the page.',
-        exhibit: {
-          src: '/static/projects/ana-julia-nail-design/ritual.mp4',
-          poster: '/static/projects/ana-julia-nail-design/ritual.webp',
-          alt: 'Blender film: a gel jar, polish bottles and a nail lamp around five nails on a cream table',
-          caption: 'The ritual, the 180 frames that the scroll plays on the site.',
-        },
+        text: 'The film was rendered in Blender as 180 wide frames for desktop and 120 tall frames for phones, with three models made in Meshy: the nail lamp, a polish bottle and a gel jar. The 3D nails in the hero are a procedural mesh, so they stay light. The film background is the exact page color, so the frames melt into the page.'
       },
       {
         title: 'Built to fail well',
-        text: 'With reduced motion or no JavaScript, the hero shows a poster, the film becomes four frames with text and the gallery becomes a strip you swipe. A smoke script checks console errors, the CSP and network requests in four modes. It shipped the day it started, on a subdomain next to her booking page.',
-        exhibit: {
-          src: '/static/projects/ana-julia-nail-design/book.webp',
-          alt: 'Section explaining how to book in three taps',
-          caption: 'Three taps to book: every button opens her real agenda.',
-        },
+        text: 'With reduced motion or no JavaScript, the hero shows a poster, the film becomes four frames with text and the gallery becomes a strip you swipe. A smoke script checks console errors, the CSP and network requests in four modes. It shipped the day it started, on a subdomain next to her booking page.'
       },
     ],
-    board: [
-      {
-        src: '/static/projects/ana-julia-nail-design/cabin.webp',
-        alt: 'Scroll film frame with the nail lamp curing five nails',
-        caption: 'Step three of the ritual: curing in the lamp.',
+    board: [],
+    episode: {
+      models: { nail: '/static/projects/ana-julia-nail-design/nail.glb', bottle: '/static/projects/ana-julia-nail-design/bottle.glb' },
+      photos: [
+        { src: '/static/projects/ana-julia-nail-design/work/azul-cobalto.webp', alt: 'Cobalt blue nails by Ana Julia', caption: 'Cobalt blue' },
+        { src: '/static/projects/ana-julia-nail-design/work/francesinha-flor-3d.webp', alt: 'French tips with a 3D flower', caption: 'French tip, 3D flower' },
+        { src: '/static/projects/ana-julia-nail-design/work/laco-3d.webp', alt: 'Nails with a 3D bow', caption: '3D bow' },
+        { src: '/static/projects/ana-julia-nail-design/work/marrom-dourado.webp', alt: 'Brown and gold nails', caption: 'Brown and gold' },
+        { src: '/static/projects/ana-julia-nail-design/work/branco-e-perolas.webp', alt: 'White nails with pearls', caption: 'White and pearls' },
+      ],
+      reveal: { image: '/static/projects/ana-julia-nail-design/hero.webp', imageTall: '/static/projects/ana-julia-nail-design/cover-mobile.webp', logo: '/static/projects/ana-julia-nail-design/monogram.svg', alt: 'Ana Julia landing hero with five 3D nails' },
+      ritual: {
+        wide: frames('/static/projects/ana-julia-nail-design/ritual-w/', 120),
+        tall: frames('/static/projects/ana-julia-nail-design/ritual-t/', 90),
+        beats: [
+          { title: 'F1 mold', text: 'The gel goes into the mold and sets on the nail.' },
+          { title: 'Gel color', text: 'Color goes on in thin coats, from cuticle to tip.' },
+          { title: 'Curing', text: 'Each coat cures under the LED lamp.' },
+          { title: 'Art', text: 'French tips, 3D bows, flowers and the final shine.' },
+        ],
       },
-      {
-        src: '/static/projects/ana-julia-nail-design/ritual-mobile.webp',
-        tall: true,
-        alt: 'The ritual film in its tall version on a phone',
-        caption: 'A taller film for phones.',
+      dive: {
+        wide: frames('/static/projects/ana-julia-nail-design/dive-w/', 120),
+        tall: frames('/static/projects/ana-julia-nail-design/dive-t/', 90),
+        beats: [
+          { title: 'The desk', text: 'Her real site, rolling on a monitor and a phone.' },
+          { title: 'Inside', text: 'Into the page: wine, cream and her signature.' },
+        ],
       },
-      {
-        src: '/static/projects/ana-julia-nail-design/hero.webp',
-        alt: 'Ana Julia landing hero on desktop with five 3D nails',
-        caption: 'Five 3D nails that change color in the hero.',
-      },
-    ],
+      strip: [
+        { src: '/static/projects/ana-julia-nail-design/cover-mobile.webp', tall: true, alt: 'Hero with 3D nails on a phone', caption: 'Hero on a phone' },
+        { src: '/static/projects/ana-julia-nail-design/hero-mobile.webp', tall: true, alt: 'About section in an arch frame on a phone', caption: 'The arch frames' },
+        { src: '/static/projects/ana-julia-nail-design/gallery.webp', alt: 'Gallery of her real work', caption: 'Ten real pieces' },
+        { src: '/static/projects/ana-julia-nail-design/ritual-mobile.webp', tall: true, alt: 'The ritual film in its tall version', caption: 'A taller film for phones' },
+        { src: '/static/projects/ana-julia-nail-design/book.webp', alt: 'Three taps to book', caption: 'Three taps to book' },
+        { src: '/static/projects/ana-julia-nail-design/cabin.webp', alt: 'Ritual frame with the nail lamp', caption: 'Curing in the lamp' },
+      ],
+    },
   },
   {
     slug: 'lene-studio-beauty',

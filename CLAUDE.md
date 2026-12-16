@@ -37,7 +37,7 @@ E2E contra um servidor seu em outra porta (a 8778 pode estar servindo build velh
 - `pnpm-workspace.yaml` na raiz é obrigatório: sem ele o pnpm usa o `~/pnpm-workspace.yaml` e instala fora do projeto.
 - Segredos só via `wrangler secret put` (`ANTHROPIC_API_KEY`, `TURNSTILE_SECRET_KEY`); **nunca** `.env` com valores no disco.
 - Contrato do Worker: `POST /api/chat` `{ messages, turnstileToken }` → `{ reply, expression }`; expressões `warm, explain, happy, thinking, shock, kind, return, aval_work`.
-- CSP em `public/_headers`: fontes e scripts só de `'self'` (mais Turnstile e Cloudflare Insights); nada de CDN.
+- CSP em `public/_headers`: fontes e scripts só de `'self'` (mais Turnstile e Cloudflare Insights); nada de CDN. `blob:` só em `img-src` e `connect-src`, para as texturas embutidas dos modelos `.glb` (o GLTFLoader do three.js as lê por blob).
 - `scripts/check-assets.mjs` (rodado por `pnpm test`): nenhuma referência a `/static/...` sem arquivo, nenhum arquivo em `public/static` sem uso, nenhum nome com espaço, nenhum resto do autor do site original, toda fonte de `public/fonts` em `design/CREDITS.md`. Fontes proibidas: Space Grotesk, Noto Serif JP, Noto Sans JP, Dancing Script, Kaushan Script.
 - Humane e Cabinet Grotesk: usar os `.woff2` oficiais sem converter nem cortar subconjunto (licença).
 - `prefers-reduced-motion: reduce`: sem pin, parallax, chuva ou poeira; quadro 40 parado; carimbos visíveis.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { CaseFile, Exhibit } from '../content/cases.ts';
 import { Panel } from '../ui/Panel.tsx';
 import { RedLabel } from '../ui/RedLabel.tsx';
@@ -6,6 +6,7 @@ import { InkButton } from '../ui/InkButton.tsx';
 import { MatrixRain } from '../ui/MatrixRain.tsx';
 import { Stamp } from '../ui/Stamp.tsx';
 import { useReducedMotion } from '../lib/motion.ts';
+import { Episode } from './episode/Episode.tsx';
 import styles from './ProjectFile.module.css';
 
 // Seção de um projeto só, por cima da página (<dialog> modal: Esc fecha e o foco fica preso sozinho).
@@ -62,12 +63,14 @@ function useReveal(root: RefObject<HTMLDialogElement | null>, key: string | unde
 
 export function ProjectFile({ data, total, next, onNext, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const reduced = useReducedMotion();
   useReveal(ref, data?.slug, reduced);
 
   useEffect(() => {
     const d = ref.current!;
     if (data && !d.open) d.showModal();
+    setOpen(!!data);
     if (data) d.scrollTop = 0; // abrir e trocar para o próximo começam do topo
     if (!data && d.open) d.close();
   }, [data]);
@@ -82,18 +85,35 @@ export function ProjectFile({ data, total, next, onNext, onClose }: Props) {
   // A ordem das provas segue a leitura: o vídeo é a A, depois os capítulos, depois o mural.
   const boardStart = 1 + (data?.story.filter((c) => c.exhibit).length ?? 0);
 
+  const back = (
+    <button type="button" className={styles.back} onClick={onClose}>
+      <span aria-hidden="true">←</span> Back to the files
+    </button>
+  );
+  const nextButton = (
+    <button type="button" className={styles.next} onClick={onNext} data-testid="next-project">
+      <img src={next.screenshot.desktop} width={1440} height={900} alt="" loading="lazy" />
+      <span className={styles.nextLabel}>Next file · {pad(next.number)} / {pad(total)}</span>
+      <span className={styles.nextName}>{next.name}</span>
+      <span className={styles.nextArrow} aria-hidden="true">→</span>
+    </button>
+  );
+
   return (
     // data-lenis-prevent: a roda do mouse rola a ficha, não a página de trás.
     <dialog ref={ref} className={styles.file} aria-labelledby="project-file-name" data-testid="project-file"
       data-lenis-prevent onClose={() => data && onClose()}>
-      {data && (
+      {data && data.episode && open && (
+        // Ficha contada na rolagem (por enquanto só a da Ana Julia, o piloto). Só depois de o <dialog> abrir:
+        // o GSAP mede as cenas, e com a ficha fechada tudo mede zero.
+        <Episode key={data.slug} data={data} total={total} scroller={ref.current!} back={back} next={nextButton} />
+      )}
+      {data && !data.episode && (
         <>
           <MatrixRain className={styles.rain} />
           {/* key: trocar de projeto refaz a entrada da ficha. */}
           <div key={data.slug} className={styles.inner}>
-            <button type="button" className={styles.back} onClick={onClose}>
-              <span aria-hidden="true">←</span> Back to the files
-            </button>
+            {back}
 
             <header className={styles.head}>
               <RedLabel>File {pad(data.number)} / {pad(total)}</RedLabel>
@@ -106,15 +126,17 @@ export function ProjectFile({ data, total, next, onNext, onClose }: Props) {
               </dl>
             </header>
 
-            <figure className={styles.reel}>
-              <span className={styles.stamp}><Stamp visible /></span>
-              <video src={data.reel.video} poster={data.reel.poster} muted loop playsInline preload="none"
-                controls aria-label={`${data.name}, scrolling on a monitor and a phone on a dark desk`} />
-              <figcaption className={styles.caption}>
-                <span className={styles.exhibit}>Exhibit A</span> The live site, scrolled on desktop and phone.
-                Desk rendered in Blender.
-              </figcaption>
-            </figure>
+            {data.reel && (
+              <figure className={styles.reel}>
+                <span className={styles.stamp}><Stamp visible /></span>
+                <video src={data.reel.video} poster={data.reel.poster} muted loop playsInline preload="none"
+                  controls aria-label={`${data.name}, scrolling on a monitor and a phone on a dark desk`} />
+                <figcaption className={styles.caption}>
+                  <span className={styles.exhibit}>Exhibit A</span> The live site, scrolled on desktop and phone.
+                  Desk rendered in Blender.
+                </figcaption>
+              </figure>
+            )}
 
             <figure className={styles.photo}>
               <img src={data.screenshot.mobile} width={684} height={1480} alt={`${data.name} on a phone`} loading="lazy" />
@@ -171,12 +193,7 @@ export function ProjectFile({ data, total, next, onNext, onClose }: Props) {
               )}
             </Panel>
 
-            <button type="button" className={styles.next} onClick={onNext} data-testid="next-project">
-              <img src={next.screenshot.desktop} width={1440} height={900} alt="" loading="lazy" />
-              <span className={styles.nextLabel}>Next file · {pad(next.number)} / {pad(total)}</span>
-              <span className={styles.nextName}>{next.name}</span>
-              <span className={styles.nextArrow} aria-hidden="true">→</span>
-            </button>
+            {nextButton}
           </div>
         </>
       )}
