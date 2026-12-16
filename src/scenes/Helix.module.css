@@ -2,7 +2,7 @@
 .helix {
   /* Raio da espiral e altura que as telas ocupam nela. */
   --r: min(30vh, 36vw);
-  --h: 160vh; /* 16 telas: 10vh entre uma e outra, 40vh entre as da mesma face */
+  --h: 160vh; /* 8 duplas: ~23vh de uma dupla para a outra (H em Helix.tsx) */
   position: relative;
   display: grid;
   place-items: center;
@@ -21,11 +21,11 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(var(--r) * 1.45);
+  width: calc(var(--r) * 1.2);
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: left top;
   transform: translate(-50%, -50%) translateY(calc(var(--y) * var(--h))) rotateY(var(--a)) translateZ(var(--r));
 }
-.tall { width: calc(var(--r) * 0.7); aspect-ratio: 9 / 16; }
+.tall { width: calc(var(--r) * 0.6); aspect-ratio: 9 / 16; }

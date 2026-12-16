@@ -10,21 +10,25 @@ import styles from './Helix.module.css';
 registerGsap();
 
 // Hélice 3D de telas (DESIGN_V2.md §8.5), em CSS 3D: sem WebGL e sem dependência nova.
-// Duas telas por projeto (computador e celular), subindo em espiral conforme a rolagem.
-const SCREENS = CASES.flatMap((c) => [
-  { key: `${c.slug}-d`, src: c.screenshot.desktop, tall: false },
-  { key: `${c.slug}-m`, src: c.screenshot.mobile, tall: true },
+// Uma dupla por projeto (computador e celular, lado a lado e na mesma altura), com um vão largo até a dupla do
+// próximo projeto. Ângulos em graus na espiral; a tela de 1,2r cobre ~69° e a de 0,6r ~34° (CSS).
+const SCREENS = CASES.flatMap((c, g) => [
+  { key: `${c.slug}-d`, src: c.screenshot.desktop, tall: false, g },
+  { key: `${c.slug}-m`, src: c.screenshot.mobile, tall: true, g },
 ]);
-// Voltas que as telas ocupam: com 16 telas, 3,8 voltas deixam 85° entre vizinhas (com 1,9 eram 42° e uma
-// atravessava a outra). As que caem na mesma face, 4 posições adiante, ficam separadas pela altura (--h).
-const TURNS = 3.8;
-const SPIN = 684; // giro total durante o trecho preso (3,8π)
+const STEP = 140; // de uma dupla para a próxima: 109° da dupla + 31° de vão
+const OFFSET = { desk: -20, tall: 37.5 }; // posição de cada tela em volta do centro da dupla (6° entre as duas)
+const groups = CASES.length;
+const angleOf = (i: number) => SCREENS[i].g * STEP + (SCREENS[i].tall ? OFFSET.tall : OFFSET.desk);
+const yOf = (g: number) => g / (groups - 1) - 0.5; // em frações de --h (CSS)
 // Em alturas de tela: a espiral começa abaixo da cena e termina acima dela.
 const FROM = 1.75;
 const TO = -1.95;
+const H = 1.6; // --h em alturas de tela
 const TEXT_OUT = 0.35;
-
-const angleOf = (i: number) => (i / SCREENS.length) * TURNS * 360;
+// O giro acompanha a subida: cada dupla fica de frente quando passa pelo meio da cena.
+const pAt = (g: number) => (FROM + H * yOf(g)) / (FROM - TO);
+const spinAt = (p: number) => ((p - pAt(0)) / (pAt(groups - 1) - pAt(0))) * STEP * (groups - 1);
 
 export function Helix() {
   const reduced = useReducedMotion();
@@ -39,7 +43,7 @@ export function Helix() {
     const cards = gsap.utils.toArray<HTMLElement>(`.${styles.screen}`, el);
 
     const draw = (p: number) => {
-      const spin = p * SPIN;
+      const spin = spinAt(p);
       gsap.set(spiral, { y: (FROM + (TO - FROM) * p) * el.clientHeight, rotationY: -spin });
       // O texto recua e apaga enquanto as telas sobem.
       gsap.set(intro, { opacity: Math.max(0, 1 - p / TEXT_OUT), scale: Math.max(0.5, 1 - (p / 0.4) * 0.5) });
@@ -75,7 +79,7 @@ export function Helix() {
           {SCREENS.map((s, i) => (
             <img key={s.key} className={`${styles.screen} ${s.tall ? styles.tall : ''}`} src={s.src} alt="" loading="lazy"
               width={s.tall ? 684 : 1440} height={s.tall ? 1480 : 900}
-              style={{ '--a': `${angleOf(i)}deg`, '--y': i / (SCREENS.length - 1) - 0.5 } as CSSProperties} />
+              style={{ '--a': `${angleOf(i)}deg`, '--y': yOf(s.g) } as CSSProperties} />
           ))}
         </div>
       </div>
