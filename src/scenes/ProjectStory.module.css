@@ -1,0 +1,169 @@
+.story {
+  --accent: #ff542b;
+  --edge: 3.5vw;
+  background: #101010;
+  color: #f6f4ed;
+  overflow: clip;
+  font: 400 clamp(17px, 1.6vw, 32px)/1.35 var(--f-body);
+}
+.story button, .story a {
+  background: none;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  padding: 12px 0;
+  text-decoration: none;
+  font: inherit;
+}
+.story :focus-visible { outline-color: currentColor; }
+.story nav, .deck, .story ul {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.story nav, .story header, .story figure { margin: 0 var(--edge); }
+.story nav {
+  padding: 0.6em 0;
+  font-weight: 600;
+  border-bottom: 1px solid #666;
+}
+.story nav :is(button,a):hover { color: var(--accent); }
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 3.8vw 0 2vw;
+  overflow: clip;
+}
+.brand h2 {
+  margin-left: -.032em;
+  font: 800 var(--title, 18.3vw)/.88 var(--f-section);
+  letter-spacing: -.039em;
+  max-width: 85%; text-wrap: balance;
+}
+.brand svg { width: 12.8vw; fill: var(--accent); flex: none; }
+.deck { padding-bottom: 3.6vw; align-items: flex-end; }
+.deck span:first-child, .end > p, .end small {
+  font: 600 clamp(13px,1.12vw,22px)/1.3 var(--f-body);
+  text-transform: uppercase;
+  letter-spacing: .045em;
+}
+.deck span:last-child { font: 400 5vw/1 Arial,sans-serif; color: var(--accent); }
+.deck p { width: 44%; font-size: 2.55vw; line-height: 1.04; letter-spacing: -.035em; }
+.story .sequence { margin: 0; height: 370svh; }
+.story [data-sequence="dive"] { height: 315svh; }
+.sequence div { position: sticky; top: 0; height: 100svh; background: #080808; }
+.sequence :is(canvas, img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.chapter {
+  display: grid;
+  grid-template-columns: 57% 37%;
+  justify-content: space-between;
+  align-items: end;
+  padding: 10vw var(--edge);
+}
+.chapter:nth-of-type(even) { grid-template-columns: 37% 57%; }
+.chapter:nth-of-type(even) h3 { order: 1; text-align: right; }
+.chapter h3 {
+  font: 700 17vw/.76 var(--f-title);
+  text-transform: uppercase;
+}
+.chapter h3 span { display: block; }
+.chapter h3 > span { overflow: clip; }
+.chapter [data-line] { padding-top: .09em; margin-bottom: -.09em; }
+.chapter h3 > span:last-child { color: var(--accent); }
+.chapter p { margin-bottom: 1.4vw; }
+.band { position: relative; background: var(--accent); color: #101010; overflow: hidden; }
+.track {
+  display: flex;
+  width: max-content;
+  font: 800 9vw/1.12 var(--f-section);
+  white-space: nowrap;
+  letter-spacing: -.05em;
+  animation: travel 22s linear infinite;
+}
+@keyframes travel { to { transform: translateX(-50%); } }
+.band button {
+  position: absolute;
+  right: 1vw;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #101010;
+  color: white;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font: 16px/1 Arial;
+}
+.end { background: #f6f4ed; color: #101010; padding: 0 var(--edge); }
+.end .chapter { padding: 8vw 0 5vw; }
+.end .chapter h3 > span:last-child { color: #c63310; }
+.end ul { list-style: none; padding: 1em 0; flex-wrap: wrap; gap: .5em 1em; border-block: 1px solid; }
+.end button { width: 100%; text-align: left; font: 800 13vw/1 var(--f-section); letter-spacing: -.055em; }
+.end small { display: block; }
+.end button:hover { color: #c63310; }
+@media (max-width: 760px) {
+  .story { --edge: 4vw; }
+  .brand { margin: 9vw 0 6vw; }
+  .deck { display: grid; grid-template-columns: 1fr auto; gap: 6vw; padding-bottom: 6vw; }
+  .deck p { grid-area: 1 / 1 / 2 / 3; width: 96%; font-size: 7vw; }
+  .deck span:last-child { font-size: 10vw; }
+  .story figure { margin: 0; }
+  .chapter, .end .chapter { display: block; padding-block: 16vw; }
+  .chapter h3 { font-size: 29vw; }
+  .chapter p { margin: 5vw 0 0; }
+  .track { font-size: 16vw; }
+  .band button { right: 3vw; }
+  .end button { padding-bottom: 10vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story .sequence { height: auto; }
+  .sequence div { position: relative; height: auto; }
+  .sequence img { display: block; position: static; height: auto; }
+  .track { animation: none; font-size: 6.5vw; width: 100%; justify-content: center; text-align: center; white-space: normal; }
+  .track span + span { display: none; }
+}
+
+.cue {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  gap: .15em;
+  align-items: flex-end;
+  padding: 1em var(--edge) max(5svh, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(0 0 0 / 90%) 64%, #080808);
+  font: 700 min(11vw, 18svh)/.88 var(--f-title);
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+}
+.cue:nth-of-type(even) { justify-content: flex-end; }
+.cue > span { overflow: clip; white-space: nowrap; }
+.cue [data-word] { display: block; padding-top: .06em; }
+.cue > span:last-child { color: var(--accent); }
+@media (max-aspect-ratio: 1/1) {
+  .cue {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    font-size: min(20vw, 12svh);
+    background: linear-gradient(transparent, rgb(0 0 0 / 88%) 45%, #080808);
+  }
+  .cue:nth-of-type(even) { align-items: flex-end; }
+}
+
+/* Larguras ópticas do Cabinet Grotesk. Nomes compostos ocupam duas linhas. */
+.story[data-project="ateliesys"] { --accent: #ff95ae; --title: 17.4vw; }
+.story[data-project="ana-julia-nail-design"] { --accent: #ffadbf; --title: 14.3vw; }
+.story[data-project="lene-studio-beauty"] { --accent: #efbe8c; --title: 13.9vw; }
+.story[data-project="atrio"] { --accent: #5adeac; --title: 30vw; }
+.story[data-project="autogiro"] { --accent: #ff7949; --title: 17vw; }
+.story[data-project="nexa"] { --accent: #79caff; --title: 31.8vw; }
+.story[data-project="range77"] { --accent: #c1eb50; --title: 19.4vw; }
+.story[data-project="atrio"] h2 { padding-top: .165em; }
+.story[data-project="autogiro"] .track { animation-duration: 15s; }
+.story[data-project="ana-julia-nail-design"] .track { animation-duration: 29s; }
+.story:is([data-project="nexa"], [data-project="lene-studio-beauty"]) .track { animation-direction: reverse; }
+.story:not([data-project="criptenv"]) .end .chapter h3 > span:last-child,
+.story:not([data-project="criptenv"]) .end button:hover {
+  color: color-mix(in srgb, var(--accent) 49%, black);
+}

@@ -23,7 +23,8 @@ const onProject = (cb: () => void) => {
 };
 const currentSlug = () => (history.state as { project?: string } | null)?.project ?? '';
 const show = (slug: string, how: 'pushState' | 'replaceState') => {
-  history[how]({ project: slug }, '');
+  const preview = import.meta.env.DEV && new URLSearchParams(location.search).has('preview');
+  history[how]({ project: slug }, '', preview ? `?preview=${slug}` : undefined);
   dispatchEvent(new Event(CHANGE));
 };
 
@@ -110,7 +111,7 @@ export function Projects() {
               {CASES.map((c, i) => (
                 // Com menos movimento não há rolagem abrindo as dobras: todas já mostram o resumo.
                 <li key={c.slug} className={styles.fold} style={{ '--i': i + 1, '--len': c.name.length } as CSSProperties}
-                  data-testid="project" data-active={reduced || i === active || undefined}>
+                  data-testid="project" data-project-preview={import.meta.env.DEV ? c.slug : undefined} data-active={reduced || i === active || undefined}>
                   <button type="button" className={styles.link} onClick={() => show(c.slug, 'pushState')}>
                     <img className={styles.shot} src={c.preview} width={1200} height={630} alt="" loading="lazy" />
                     <span className={styles.num} aria-hidden="true">0{c.number}</span>
@@ -128,7 +129,7 @@ export function Projects() {
         </div>
       </section>
       {/* Próximo projeto troca a ficha no mesmo passo do histórico: um voltar fecha tudo. */}
-      <ProjectFile data={open} total={CASES.length} next={next} onNext={() => show(next.slug, 'replaceState')} onClose={() => history.back()} />
+      <ProjectFile data={open} next={next} onNext={() => show(next.slug, 'replaceState')} onClose={() => history.back()} />
     </>
   );
 }
