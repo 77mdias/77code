@@ -29,7 +29,7 @@ test('a lista fica presa e a rolagem abre um projeto de cada vez', async ({ page
   expect(await isPinned(page, '#projects')).toBe(true);
   await scrollThrough(page, '#projects', 0.05);
   await expect.poll(() => active(page)).toBe(-1);
-  await scrollThrough(page, '#projects', 0.3);
+  await scrollThrough(page, '#projects', 0.1);
   await expect.poll(() => active(page)).toBe(0);
   await scrollThrough(page, '#projects', 0.95);
   await expect.poll(() => active(page)).toBe(CASES.length - 1);
@@ -38,7 +38,7 @@ test('a lista fica presa e a rolagem abre um projeto de cada vez', async ({ page
 test('a dobra aberta é mais larga que as outras; passar o mouse abre outra', async ({ page }) => {
   await page.goto('/');
   await waitLoader(page);
-  await scrollThrough(page, '#projects', 0.3);
+  await scrollThrough(page, '#projects', 0.1);
   const widths = () => folds(page).evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetWidth));
   await expect.poll(async () => { const w = await widths(); return w[0] > w[1] * 2; }, { timeout: 3000 }).toBe(true);
   await folds(page).nth(2).hover();

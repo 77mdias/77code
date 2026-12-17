@@ -36,6 +36,12 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     expect(mid.visible).toBeGreaterThanOrEqual(3);
     expect(mid.y).toBeLessThan(start.y);
     expect(mid.spin).not.toBe(start.spin);
+    // A última dupla ainda está visível quando Projects entra pela borda inferior.
+    await scrollThrough(page, SEL, 1);
+    expect((await state(page)).visible).toBeGreaterThanOrEqual(2);
+    await expect(page.locator('#projects-title')).toBeInViewport();
+    await scrollThrough(page, '#projects', 0);
+    await expect(page.locator('#projects ul')).toHaveCSS('clip-path', 'inset(-10%)');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }

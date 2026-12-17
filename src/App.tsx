@@ -37,8 +37,12 @@ export function App() {
     if (!el) return;
     ScrollTrigger.refresh();
     // Cena presa: o topo é o começo da animação (quase vazia); o fim do pin tem a cena inteira.
-    const pin = ScrollTrigger.getAll().find((t) => t.pin === el);
-    scrollTo(0, pin ? pin.end : el.getBoundingClientRect().top + scrollY);
+    // A navegação nativa para o hash ainda pode reposicionar a página no primeiro layout.
+    const frame = requestAnimationFrame(() => {
+      const pin = ScrollTrigger.getAll().find((t) => t.pin === el);
+      scrollTo(0, pin ? pin.end : el.getBoundingClientRect().top + scrollY);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [ready]);
   useScrollMemory(ready);
   // Atalho local para revisar a página sem alterar a navegação em produção.
