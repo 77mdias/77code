@@ -37,10 +37,28 @@ export function App() {
     if (!el) return;
     ScrollTrigger.refresh();
     // Cena presa: o topo é o começo da animação (quase vazia); o fim do pin tem a cena inteira.
-    const pin = ScrollTrigger.getAll().find((t) => t.pin === el);
-    scrollTo(0, pin ? pin.end : el.getBoundingClientRect().top + scrollY);
+    // A navegação nativa para o hash ainda pode reposicionar a página no primeiro layout.
+    const frame = requestAnimationFrame(() => {
+      const pin = ScrollTrigger.getAll().find((t) => t.pin === el);
+      scrollTo(0, pin ? pin.end : el.getBoundingClientRect().top + scrollY);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [ready]);
   useScrollMemory(ready);
+  // Atalho local para revisar a página sem alterar a navegação em produção.
+  useEffect(() => {
+    if (!import.meta.env.DEV || !ready || history.state?.project) return;
+    const project = new URLSearchParams(location.search).get('preview');
+    if (project && document.querySelector('[data-project-preview="' + CSS.escape(project) + '"]')) {
+      const preview = location.href;
+      const pin = ScrollTrigger.getAll().find(t => t.pin === document.getElementById('projects'));
+      if (pin) scrollTo(0, pin.start + (pin.end - pin.start) * 0.5);
+      else document.getElementById('projects')?.scrollIntoView();
+      history.replaceState(null, '', '/#projects');
+      history.pushState({ project }, '', preview);
+      dispatchEvent(new Event('dias77:project'));
+    }
+  }, [ready]);
   return (
     <>
       <Loading frames={frames} onDone={() => setLoaded(true)} />

@@ -48,7 +48,6 @@ export function createFilm(canvas: HTMLCanvasElement, frames: Frames) {
         if (dead) return;
         images.set(i, img);
         loaded.add(i);
-        drawn = -1;
         draw();
       }).catch(() => {}).finally(() => { active--; pump(); });
     }
