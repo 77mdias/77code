@@ -1,24 +1,23 @@
-/* Personnel file: tela cheia --ink com uma folha de papel cortada na diagonal (DESIGN_V1.md §5).
-   Até 1199px: pilha (folha em cima, cards alternando de lado). A partir de 1200px: composição assimétrica. */
 .profile {
   --pad: 16px;
+  --coral: #ff785f;
+  --lavender: #abaeff;
   position: relative;
   padding: 72px var(--pad);
   background: var(--ink);
   color: var(--paper);
   overflow: clip;
 }
-/* Chuva de caracteres ao fundo, quase apagada. */
-.rain { position: absolute; inset: -60px 0; opacity: 0.1; pointer-events: none; }
-.canvas { display: block; width: 100%; height: 100%; }
-.bigNum, .jp { display: none; }
-
+.bigNum { display: none; }
+.label, .role { font: 600 14px / 1.1 var(--f-body); color: var(--ink); }
+.label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+.label::before { content: ''; display: inline-block; width: 0.8em; height: 0.8em; background: var(--coral); margin-right: 0.55em; }
 .file {
   position: relative;
   isolation: isolate; /* a folha fica atrás do conteúdo (z-index: -1) sem sair da ficha */
   display: grid;
   gap: 10px 14px;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: 86px minmax(0, 1fr);
   grid-template-areas: "portrait head" "about about" "spec spec";
 }
 /* A folha: sangra para cima e para os lados (a seção corta o excesso) e termina num corte inclinado. */
@@ -45,7 +44,7 @@
 
 .head { grid-area: head; align-self: end; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .role { color: var(--ink); } /* a caixa de legenda é papel: o texto dela é sempre nanquim */
-.title { margin: 0; color: var(--ink); font: 700 60px / 0.8 var(--f-title); letter-spacing: 0.02em; }
+.title { margin: 0; color: var(--ink); font: 700 clamp(64px, 20vw, 94px) / 0.8 var(--f-title); letter-spacing: 0.02em; }
 
 .about {
   grid-area: about;
@@ -53,7 +52,7 @@
   gap: 8px;
   padding-bottom: 12px; /* folga para o corte inclinado da folha */
   color: var(--ink);
-  font: 400 var(--t-body) / 1.5 var(--f-body);
+  font: 400 15px / 1.32 var(--f-body);
 }
 .about p { margin: 0; max-width: 60ch; }
 
@@ -69,54 +68,42 @@
 /* Cards alternando de lado, cada um saindo por uma borda da tela. A sobra de 6vw de cada lado garante
    o sangramento mesmo com a ficha encolhida (--fit); o padding do card devolve o texto para dentro. */
 .specialties { --bleed: calc(var(--pad) + 6vw); grid-area: spec; display: grid; gap: var(--gutter); margin-inline: calc(-1 * var(--bleed)); }
-.slot { width: 88%; }
+.slot { width: 92%; }
 .slot:nth-child(even) { justify-self: end; }
 
-/* Card numerado (DESIGN_V1.md §5, arquitetura do DESIGN_V2.md §7.6): superfície lisa, sem borda,
-   sem sombra e sem raio; índice mono, conteúdo no meio e o título em caixa alta na base.
-   Um tom acima do --ink para aparecer sobre o fundo da cena. */
 .card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  height: 100%;
-  padding: 12px 14px;
-  background: var(--desk);
-  color: var(--paper);
+  padding: 11px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  transform-origin: top;
 }
+.slot:first-child .card { background: var(--coral); }
+.slot:nth-child(2) .card { background: var(--lavender); }
 .slot:nth-child(odd) .card { padding-left: var(--bleed); }
 .slot:nth-child(even) .card { padding-right: var(--bleed); }
 .slot:nth-child(even) .index { right: var(--bleed); }
-/* Na pilha a cena presa não tem altura sobrando: o índice vai para o canto de baixo, na linha do título. */
-.index { position: absolute; right: 14px; bottom: 15px; font: 500 11px / 1 var(--f-mono); letter-spacing: 0.08em; opacity: 0.6; }
-/* No DOM o título vem antes das linhas (ordem de leitura); na tela ele fecha o card. */
+.index { position: absolute; right: 14px; top: 12px; font: 600 13px / 1 var(--f-mono); }
 .card h3 {
-  order: 2;
-  margin: auto 0 0;
-  font: 400 17px / 1.2 var(--f-body);
-  letter-spacing: -0.03em;
+  overflow: hidden;
+  margin: 0 0 4px;
+  font: 700 clamp(30px, 9.5vw, 54px) / 1 var(--f-title);
   text-transform: uppercase;
 }
-.card dl { order: 1; margin: 0; }
-.card dl > div { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 3px 0; }
-.card dt { font: 500 10px / 1.4 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6; }
-.card dd { margin: 0; font: 400 14px / 1.35 var(--f-body); }
+.card dl { margin: 0; }
+.card dl > div { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 5px; align-items: baseline; padding: 2px 0; border-top: 1px solid rgb(0 0 0 / 28%); }
+.card dt { font: 500 10px / 1.2 var(--f-mono); text-transform: uppercase; }
+.card dd { margin: 0; font: 400 14px / 1.22 var(--f-body); }
 
-/* Tablet: a mesma pilha, com mais respiro. */
 @media (min-width: 768px) {
-  .profile { --pad: 32px; padding-block: 96px; }
-  .file { gap: 20px 28px; grid-template-columns: 200px minmax(0, 1fr); }
-  .paper { margin-bottom: -22px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 56px), 0 100%); }
-  .title { font-size: var(--t-case); }
-  .about { gap: 12px; padding-bottom: 28px; }
+  .profile { --pad: 32px; }
+  .file { gap: 16px 22px; grid-template-columns: 132px minmax(0, 1fr); }
+  .title { font-size: 112px; }
+  .about { font-size: 17px; }
   .slot { width: 82%; }
-  .card { gap: 14px; padding-block: 20px; }
-  .index { position: static; font-size: 13px; }
-  .card h3 { font-size: 24px; }
-  .card dl > div { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; padding: 5px 0; }
+  .card dl > div { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; padding: 4px 0; }
   .card dt { font-size: var(--t-label); }
-  .card dd { font-size: 16px; line-height: 1.45; }
+  .card dd { font-size: 16px; }
 }
 
 /* Pilha presa: a ficha inteira cabe na tela; o JS encolhe (--fit) quando ela passa. */
@@ -141,8 +128,6 @@
    descendo em escada da direita para a esquerda, paralelos ao corte da folha. */
 @media (min-width: 1200px) {
   .profile { --u: min(1vw, 1.7778vh, 19px); height: var(--scene-h); padding: 0; }
-  .rain { inset: 0 0 0 30%; }
-
   .file { position: absolute; inset: 0; display: block; isolation: auto; }
   .paper {
     position: absolute;
@@ -153,18 +138,8 @@
     /* O JS da entrada anima este mesmo polígono (PAPER em Profile.tsx). */
     clip-path: polygon(0% 0%, 100% 0%, 82% 100%, 0% 100%);
   }
-  /* Retícula na beira do corte. */
-  .paper::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(var(--ink) 1px, transparent 1.4px) 0 0 / 6px 6px;
-    opacity: 0.22;
-    mask-image: linear-gradient(97deg, transparent 62%, #000 96%);
-  }
-
   /* O personagem em pé no rodapé da folha, do tamanho que a altura deixar. */
-  .portrait { position: absolute; left: 0; bottom: 0; height: calc(100% - 23.5 * var(--u)); aspect-ratio: 0.82; overflow: hidden; }
+  .portrait { position: absolute; left: 0; bottom: 0; height: min(36vw, calc(100% - 23.5 * var(--u))); aspect-ratio: 0.82; overflow: hidden; }
   .portrait img { width: 100%; height: 100%; aspect-ratio: auto; }
 
   .head { display: contents; }
@@ -178,7 +153,7 @@
     font-size: calc(15 * var(--u));
     mix-blend-mode: difference;
   }
-  .role { position: absolute; top: calc(19 * var(--u)); left: calc(40% + 1.6 * var(--u)); }
+  .role { position: absolute; top: calc(18 * var(--u)); left: 40%; width: calc(14 * var(--u)); color: var(--paper); font-size: calc(1.35 * var(--u)); }
   .about {
     position: absolute;
     top: calc(7.6 * var(--u));
@@ -187,17 +162,6 @@
     gap: calc(0.7 * var(--u));
     padding: 0;
     font-size: calc(1.18 * var(--u));
-  }
-  /* Rótulo vertical de mangá na margem do corte (DESIGN_V1.md §4). */
-  .profile .jp {
-    display: block;
-    position: absolute;
-    top: calc(24 * var(--u));
-    left: calc(40% + 1 * var(--u));
-    writing-mode: vertical-rl;
-    font-size: calc(1.25 * var(--u));
-    letter-spacing: 0.3em;
-    opacity: 0.7;
   }
   /* 77 gigante vazado no canto que a escada deixa livre: só contorno, decorativo. */
   .bigNum {
@@ -226,10 +190,10 @@
   /* Cada degrau recua 11u: o 1º encosta na borda direita. */
   .slot { width: calc(34 * var(--u)); margin-right: calc(var(--i) * 11 * var(--u)); }
   .specialties { --bleed: 0px; }
-  .card, .slot:nth-child(n) .card { gap: calc(0.9 * var(--u)); height: auto; padding: calc(1.3 * var(--u)) calc(1.4 * var(--u)); }
-  .index { position: static; font-size: calc(0.9 * var(--u)); }
-  .card h3 { margin: 0; font-size: calc(1.5 * var(--u)); }
-  .card dl > div { grid-template-columns: calc(5.5 * var(--u)) minmax(0, 1fr); gap: calc(1 * var(--u)); padding: calc(0.4 * var(--u)) 0; }
-  .card dt { font-size: calc(0.76 * var(--u)); }
-  .card dd { font-size: calc(1 * var(--u)); line-height: 1.4; }
+  .card, .slot:nth-child(n) .card { padding: calc(1 * var(--u)) calc(1.35 * var(--u)); }
+  .slot:nth-child(n) .index { right: calc(1.35 * var(--u)); top: calc(1.2 * var(--u)); font-size: calc(1.2 * var(--u)); }
+  .card h3 { font-size: calc(4.15 * var(--u)); }
+  .card dl > div { grid-template-columns: calc(5 * var(--u)) minmax(0, 1fr); gap: calc(0.5 * var(--u)); padding: calc(0.35 * var(--u)) 0; }
+  .card dt { font-size: calc(0.84 * var(--u)); }
+  .card dd { font-size: calc(1.12 * var(--u)); }
 }
