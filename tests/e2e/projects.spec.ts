@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { waitLoader, isPinned, scrollThrough, watch } from './helpers.js';
+import { stories } from '../../src/content/stories.ts';
 import { CASES } from '../../src/content/cases.ts';
 
 test.beforeEach(async ({ page }) => {
@@ -57,16 +58,17 @@ test('clicar abre a ficha do projeto; voltar fecha', async ({ page }) => {
   expect(new URL(page.url()).hash).toBe('');
   await expect(file(page)).toBeVisible();
   await expect(file(page).locator('h2')).toHaveText('ATELIESYS');
-  await expect(file(page)).toContainText(CASES[1].solution);
+  await expect(file(page)).toContainText(stories.ateliesys.intro);
   await expect(file(page).locator('ul[aria-label="Stack"] > li')).toHaveText(CASES[1].stack);
-  // A ficha conta a história: cabeçalho do dossiê e os capítulos nas cenas.
-  await expect(file(page).locator('dl dd')).toHaveText(Object.values(CASES[1].meta));
-  for (const c of CASES[1].story) await expect(file(page).getByRole('heading', { name: c.title })).toHaveCount(1);
-  const link = file(page).getByRole('link', { name: 'View the site' });
+  for (const chapter of stories.ateliesys.chapters) {
+    await expect(file(page).getByRole('heading', { name: chapter.lines.join(' ') })).toHaveCount(1);
+    await expect(file(page)).toContainText(chapter.text);
+  }
+  const link = file(page).getByRole('link', { name: /View the site/i });
   await expect(link).toHaveAttribute('href', CASES[1].url!);
   expect((await link.getAttribute('rel'))!.split(/\s+/)).toContain('noopener');
 
-  await file(page).getByRole('button', { name: 'Back to the files' }).click();
+  await file(page).getByRole('button', { name: /Projects/i }).click();
   await expect(file(page)).toBeHidden();
   expect(w.errors).toEqual([]);
   expect(w.bad).toEqual([]);
@@ -122,23 +124,39 @@ test('menos movimento: sem pin, sem chuva, todos os resumos à mostra', async ({
   expect(await folds(page).evaluateAll((els) => els.every((e) => e.hasAttribute('data-active')))).toBe(true);
 });
 
-test('a ficha é um episódio: cenas presas, 3D e filmes que andam com a rolagem', async ({ page }) => {
+test('Ana Julia mostra o ritual e a aproximação da tela quadro a quadro, inclusive ao voltar', async ({ page }) => {
+  // Registra a imagem só depois de desenhada pelo navegador. Um poster estático não passa.
+  await page.addInitScript(() => {
+    const proto = CanvasRenderingContext2D.prototype;
+    proto.drawImage = new Proxy(proto.drawImage, {
+      apply(draw, context, args) {
+        const result = Reflect.apply(draw, context, args);
+        if (args[0] instanceof HTMLImageElement && context.canvas.closest('[data-sequence]')) {
+          context.canvas.dataset.drawn = new URL(args[0].src).pathname;
+        }
+        return result;
+      },
+    });
+  });
   const w = watch(page);
   await page.goto('/');
   await waitLoader(page);
   await scrollThrough(page, '#projects', 0.5);
-  const i = 2; // Ana Julia: as unhas em 3D e o filme do ritual
-  await folds(page).nth(i).locator('button').click();
-  await expect(file(page).locator('h2')).toHaveText(CASES[i].name);
-  // abertura em WebGL + os dois filmes do Blender
-  await expect(file(page).locator('canvas')).toHaveCount(3);
-  expect(await file(page).evaluate((d) => d.querySelectorAll('.pin-spacer').length)).toBeGreaterThanOrEqual(5);
-  // rolar a ficha leva até o filme do ritual e acende outro passo
-  const film = file(page).locator('[data-film] ol').first();
-  await file(page).evaluate((d) => { d.scrollTop = d.querySelectorAll('.pin-spacer')[3].getBoundingClientRect().top + d.scrollTop; });
-  await page.mouse.move(700, 450);
-  for (let k = 0; k < 20; k++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(40); }
-  await expect.poll(() => film.evaluate((ol) => [...ol.children].findIndex((li) => li.hasAttribute('data-on')))).toBeGreaterThan(0);
+  await folds(page).nth(2).locator('button').click();
+  const dialog = file(page);
+  await expect(dialog.locator('h2')).toHaveText(CASES[2].name);
+  await expect(dialog.locator('canvas')).toHaveCount(2);
+  for (const name of ['film', 'dive'] as const) {
+    const scene = dialog.locator(`[data-sequence="${name}"]`);
+    const { dir, count } = CASES[2].episode[name].wide;
+    for (const frame of [1, count, 1]) {
+      await scene.evaluate((el, end) => {
+        const d = el.closest('dialog')!;
+        d.scrollTop += el.getBoundingClientRect().top + (end ? el.clientHeight - d.clientHeight : 0);
+      }, frame === count);
+      await expect(scene.locator('canvas')).toHaveAttribute('data-drawn', dir + String(frame).padStart(3, '0') + '.webp');
+    }
+  }
   expect(w.errors).toEqual([]);
   expect(w.bad).toEqual([]);
 });
@@ -148,7 +166,8 @@ test('menos movimento: o episódio aparece pronto, sem 3D nem pin', async ({ pag
   await page.goto('/');
   await waitLoader(page);
   await folds(page).nth(0).locator('button').click();
-  await expect(file(page).locator('canvas')).toHaveCount(0);
+  await expect(file(page).locator('[data-sequence] img')).toHaveCount(2);
+  await expect(file(page).locator('canvas, [data-cue]')).toHaveCount(0);
   expect(await file(page).evaluate((d) => d.querySelectorAll('.pin-spacer').length)).toBe(0);
 });
 
@@ -161,4 +180,30 @@ test('celular: o leque cabe na largura e o toque abre a ficha', async ({ page })
   await folds(page).nth(0).locator('button').click();
   await expect(file(page).locator('h2')).toHaveText('CRIPTENV');
   expect(await file(page).evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
+});
+
+test('CriptEnv sincroniza as frases com os dois filmes nos dois sentidos', async ({ page }) => {
+  await page.goto('/');
+  await waitLoader(page);
+  await scrollThrough(page, '#projects', 0.5);
+  await folds(page).first().locator('button').click();
+  const dialog = file(page);
+  await expect(dialog.locator('canvas')).toHaveCount(2);
+  for (const name of ['film', 'dive'] as const) {
+    const scene = dialog.locator(`[data-sequence="${name}"]`);
+    const captions = scene.locator('[data-cue]');
+    const cues = stories.criptenv[name];
+    const points = cues.map(({ start, end }, i) => [(start + end) / 2, i]);
+    for (const [progress, active] of [...points, [1, -1], points[0]]) {
+      await scene.evaluate((el, fraction) => {
+        const parent = el.closest('dialog')!;
+        parent.scrollTop += el.getBoundingClientRect().top + fraction * (el.clientHeight - parent.clientHeight);
+      }, progress);
+      await expect.poll(() => captions.evaluateAll(els =>
+        els.map(el => getComputedStyle(el).opacity)
+      )).toEqual(cues.map((_, i) => i === active ? '1' : '0'));
+    }
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(dialog.locator('canvas, [data-cue]')).toHaveCount(0);
 });
