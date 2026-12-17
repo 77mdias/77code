@@ -129,7 +129,7 @@ export function FloraStudio() {
                   key={name}
                   className={on ? styles.on : undefined}
                   src={FACES[name]}
-                  alt={on ? 'Lyssxz, the AI partner of this case file, at her desk' : ''}
+                  alt={on ? 'Lyssxz, Jean’s AI assistant, at her desk' : ''}
                   data-testid={on ? 'flora' : undefined}
                   data-expression={name}
                   width={2752}
