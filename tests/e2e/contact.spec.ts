@@ -78,10 +78,10 @@ test('og:image aponta para /og.jpg e o arquivo responde', async ({ page, request
   expect(res.headers()['content-type']).toContain('image/jpeg');
 });
 
-test('a 404 mostra CASE NOT FOUND e volta para /', async ({ page }) => {
+test('a 404 mostra PAGE NOT FOUND e volta para /', async ({ page }) => {
   const res = await page.goto('/nao-existe-mesmo');
   expect(res!.status()).toBe(404);
-  await expect(page.getByRole('heading', { name: 'CASE NOT FOUND' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'PAGE NOT FOUND' })).toBeVisible();
   await expect(page.getByRole('link', { name: /DIAS77/ })).toHaveAttribute('href', '/');
 });
 
@@ -170,14 +170,14 @@ test('o formulário funciona depois do pin e trava o botão enquanto envia', asy
   expect(calls).toBe(1);
 });
 
-test('o rodapé tem END OF FILE e 終 acessível', async ({ page }) => {
+test('o rodapé tem THE END e 終 acessível', async ({ page }) => {
   await page.goto('/');
   await waitLoader(page);
   const footer = page.locator('footer');
-  await expect(footer).toContainText('END OF FILE');
+  await expect(footer).toContainText('THE END');
   await expect(footer.getByRole('img', { name: 'the end' })).toHaveText('終');
   await expect(footer.locator('[lang="ja"]')).toHaveText('終');
-  for (const t of ['Story & code', 'Jean Dias', 'Partner', 'Lyssxz AI', 'Filed in', 'Presidente Prudente']) await expect(footer.getByText(t, { exact: true })).toBeAttached();
+  for (const t of ['Story & code', 'Jean Dias', 'Partner', 'Lyssxz AI', 'Based in', 'Presidente Prudente']) await expect(footer.getByText(t, { exact: true })).toBeAttached();
   await expect(footer.getByRole('link')).toHaveCount(4);
   await expect(footer.locator('[data-testid="rewind"]')).toHaveText('Rewind episode ↑');
   // O gato na lua (rabo e duas orelhas animados) no lugar do DIAS77 gigante.

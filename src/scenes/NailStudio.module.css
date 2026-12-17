@@ -1,0 +1,102 @@
+@font-face {
+  font-family: 'Bodoni Moda';
+  src: url('/fonts/bodoni-moda-latin-opsz-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  src: url('/fonts/bodoni-moda-latin-opsz-italic.woff2') format('woff2');
+  font-style: italic;
+  font-display: swap;
+}
+.studio {
+  background: #f3eee6;
+  color: #1a1415;
+  display: grid;
+  grid-template-columns: 51% 49%;
+  grid-template-rows: 1fr auto;
+  overflow: clip;
+  padding: 0 var(--edge);
+}
+.title {
+  font: 400 6.55vw/.97 'Bodoni Moda', Georgia, serif;
+  letter-spacing: -.047em;
+  align-self: center;
+  padding-block: .75em;
+  white-space: nowrap;
+}
+.title em, .palette p span { color: var(--polish-ink); }
+.stage {
+  grid-area: 1 / 2 / 3 / 3;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 42vw;
+}
+.oval, .oval::after {
+  position: absolute;
+  height: 88%;
+  aspect-ratio: 2 / 3;
+  border: 1px solid #1a14154f;
+  border-radius: 50%;
+}
+.oval::after { content: ''; inset: .7vw; height: auto; aspect-ratio: auto; opacity: .6; }
+.stage::before {
+  content: '';
+  position: absolute;
+  bottom: 16%;
+  width: 94%;
+  height: 9%;
+  background: radial-gradient(closest-side, #25151b33, transparent);
+}
+.stage canvas, .stage img {
+  position: absolute;
+  width: 110%;
+  height: auto;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+}
+.stage img { object-position: 50% 70%; }
+.palette {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  width: min(100%, 30vw);
+  align-self: end;
+}
+.palette p {
+  grid-column: 1 / -1;
+  font: 600 clamp(14px, 1.1vw, 22px)/1.2 var(--f-body);
+  text-transform: uppercase;
+  letter-spacing: .075em;
+  margin-bottom: 1.2em;
+}
+.studio .palette button {
+  padding: 0;
+  font: 600 clamp(13px, 1vw, 20px)/1 var(--f-body);
+  color: var(--polish-ink);
+  mix-blend-mode: multiply;
+  transform: translateY(23%);
+  transition: transform .38s cubic-bezier(.2,.75,.15,1);
+}
+.studio .palette button[aria-pressed="true"] { transform: translateY(0); }
+.studio .palette button span { display: block; opacity: 0; margin-bottom: 8px; transition: opacity .2s; }
+.studio .palette button:is([aria-pressed="true"], :focus-visible) span { opacity: 1; }
+.studio .palette button img { display: block; width: 100%; height: 10vw; object-fit: cover; object-position: top; }
+@media (hover:hover) {
+  .studio .palette button:hover span { opacity: 1; }
+  .studio .palette button[aria-pressed="false"]:hover { transform: translateY(10%); }
+}
+@media (max-width: 760px) {
+  .studio { display: block; padding-top: 9vw; }
+  .title { font-size: 11.85vw; padding: 0; text-align: center; }
+  .stage { min-height: 82vw; }
+  .stage canvas, .stage img { width: 100%; }
+  .oval::after { inset: 6px; }
+  .palette { margin: 0 auto; width: min(100%, 360px); gap: 8px; }
+  .palette p { text-align: center; margin-bottom: 1em; }
+  .studio .palette button img { height: 26vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio .palette button, .studio .palette button span { transition: none; }
+}

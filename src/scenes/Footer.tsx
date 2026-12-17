@@ -9,7 +9,7 @@ import styles from './Footer.module.css';
 const CREDITS = [
   ['Story & code', 'Jean Dias'],
   ['Partner', 'Lyssxz AI'],
-  ['Filed in', 'Presidente Prudente'],
+  ['Based in', 'Presidente Prudente'],
 ] as const;
 
 // Encerramento de anime (DESIGN_V1.md §5/§6): os créditos sobem com o scroll (CSS, view timeline)
@@ -26,7 +26,7 @@ export function Footer({ lenis }: { lenis: Lenis | null }) {
 
   return (
     <footer className={styles.footer}>
-      <p className={styles.eof}>END OF FILE · <Sfx entry={JP.end} className={styles.jp} /></p>
+      <p className={styles.eof}>THE END · <Sfx entry={JP.end} className={styles.jp} /></p>
       <div className={styles.middle}>
         <div className={styles.roll}>
           <dl className={styles.credits} data-testid="credits">

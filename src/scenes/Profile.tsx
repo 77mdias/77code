@@ -3,26 +3,23 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { PROFILE } from '../content/profile.ts';
-import { JP } from '../content/jp.ts';
-import { Caption } from '../ui/Caption.tsx';
-import { RedLabel } from '../ui/RedLabel.tsx';
-import { Sfx } from '../ui/Sfx.tsx';
-import { MatrixRain } from '../ui/MatrixRain.tsx';
+import { SplitText } from 'gsap/SplitText';
 import { registerGsap, useMedia, useReducedMotion } from '../lib/motion.ts';
 import styles from './Profile.module.css';
 
 registerGsap();
+gsap.registerPlugin(SplitText);
 
 // Trecho preso: título e texto primeiro; depois os cards entram um de cada vez; o fim é pausa de leitura.
 const TEXT_END = 0.28;
 const CARD_AT = [0.3, 0.46, 0.62];
-const CARD_IN = 0.14;
+const CARD_IN = 0.16;
 // O corte da folha no desktop: o mesmo polígono do CSS, e ele fechado na esquerda (mesmo nº de pontos).
 const PAPER = { closed: 'polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)', open: 'polygon(0% 0%, 100% 0%, 82% 100%, 0% 100%)' };
 const SHOWN = 'inset(-10% -10% -10% -10%)'; // inserção negativa: o corte não come o contorno nem a letra
 // Saída: cada card sobe numa velocidade (o de cima vai primeiro), como folhas sendo levantadas.
 const LIFT = [0.5, 0.3, 0.14];
-const PEEL = [-7, -4, -2];
+
 
 export function Profile() {
   const reduced = useReducedMotion();
@@ -35,8 +32,8 @@ export function Profile() {
     if (reduced) return;
     const el = root.current!;
     const $ = (cls: string) => el.querySelector<HTMLElement>(`.${cls}`)!;
-    const [file, paper, portrait, label, title, role, about, jp, bigNum, rain] = [styles.file, styles.paper,
-      styles.portrait, styles.label, styles.title, styles.role, styles.about, styles.jp, styles.bigNum, styles.rain].map($);
+    const [file, paper, portrait, label, title, role, about, bigNum] = [styles.file, styles.paper,
+      styles.portrait, styles.label, styles.title, styles.role, styles.about, styles.bigNum].map($);
     const slots = gsap.utils.toArray<HTMLElement>(`.${styles.slot}`, el);
     const boxes = gsap.utils.toArray<HTMLElement>('[data-testid="specialty"]', el);
     // A unidade da composição do desktop (--u no CSS).
@@ -73,20 +70,17 @@ export function Profile() {
       .fromTo(label, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: SHOWN, duration: 0.08 }, 0)
       .fromTo(title, { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 40 }, { clipPath: SHOWN, yPercent: 0, ease: 'power3.out', duration: 0.14 }, 0.02)
       .fromTo(role, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: SHOWN, duration: 0.08 }, 0.12)
-      // Datilografado: as letras visuais acendem uma a uma; o leitor de tela lê a cópia sr-only.
-      .fromTo('[data-typed] span', { opacity: 0 }, { opacity: 1, duration: 0.001, stagger: { amount: TEXT_END - 0.04 } }, 0.04)
-      .fromTo(jp, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: SHOWN, duration: 0.1 }, 0.2)
-      // Profundidades: o personagem quase não anda, o 77 do fundo sobe devagar, a chuva mais ainda.
+      .fromTo('[data-typed] span', { opacity: 0 }, { opacity: 1, duration: 0.045, stagger: { amount: TEXT_END - 0.075 } }, 0.03)
       .fromTo(portrait, { y: () => 2.5 * u() * k }, { y: 0, duration: 1 }, 0)
-      .fromTo(bigNum, { y: () => 7 * u() }, { y: () => -7 * u(), duration: 1 }, 0)
-      .fromTo(rain, { y: 0 }, { y: -60 * k, duration: 1 }, 0);
-    // Os cards entram tortos e assentam retos, um depois do outro: no desktop vêm da direita, pela escada;
-    // na pilha, cada um vem do lado em que encosta.
+      .fromTo(bigNum, { y: () => 7 * u() }, { y: () => -7 * u(), duration: 1 }, 0);
+    // A máscara abre de cima para baixo. As letras e as linhas seguem o corte.
     boxes.forEach((box, i) => {
-      const side = i % 2 ? 1 : -1;
-      tl.fromTo(box,
-        { x: () => (desk ? innerWidth * 0.62 : side * innerWidth), y: () => (desk ? 6 * u() : 0), rotation: desk ? 9 : side * 4 },
-        { x: 0, y: 0, rotation: 0, ease: 'power3.out', duration: CARD_IN }, CARD_AT[i]);
+      const at = CARD_AT[i];
+      const heading = SplitText.create(box.querySelector('h3')!, { type: 'chars,words', tag: 'span' });
+      tl.fromTo(box, { clipPath: 'inset(0% 0% 100% 0%)', scaleY: 0.94 },
+        { clipPath: 'inset(0% 0% 0% 0%)', scaleY: 1, duration: CARD_IN, ease: 'power2.out' }, at)
+        .from(heading.chars, { yPercent: 100, duration: 0.08, stagger: { amount: 0.06 }, ease: 'power3.out' }, at)
+        .from(box.querySelectorAll('dl > div'), { yPercent: 48, opacity: 0, duration: 0.09, stagger: 0.022, ease: 'power2.out' }, at + 0.05);
     });
 
     // Saída, depois do pin (a cena já está subindo): os cards são levantados em velocidades diferentes,
@@ -98,9 +92,8 @@ export function Profile() {
       scrollTrigger: { trigger: el, start: () => pin.end, end: () => pin.end + innerHeight, scrub: true, invalidateOnRefresh: true },
     });
     slots.forEach((slot, i) => {
-      const side = i % 2 ? 1 : -1;
-      out.fromTo(slot, { x: 0, y: 0, rotation: 0 },
-        desk ? { y: () => -innerHeight * LIFT[i], rotation: PEEL[i] } : { x: () => side * innerWidth * 0.35, rotation: side * 3 }, 0);
+      out.fromTo(slot, { y: 0 }, { y: () => -innerHeight * LIFT[i] * k, duration: 1 }, 0)
+        .to(slot, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.56 }, i * 0.12);
     });
     if (desk) {
       out.fromTo([paper, portrait, about, label], { x: 0 }, { x: () => -innerWidth * 0.14 }, 0)
@@ -113,7 +106,6 @@ export function Profile() {
 
   return (
     <section ref={root} id="profile" className={styles.profile} aria-labelledby="profile-title">
-      <div className={styles.rain}><MatrixRain className={styles.canvas} /></div>
       <span className={styles.bigNum} aria-hidden="true">77</span>
       <div className={styles.file}>
         <div className={styles.paper} aria-hidden="true" />
@@ -122,9 +114,9 @@ export function Profile() {
         </div>
 
         <div className={styles.head}>
-          <div className={styles.label}><RedLabel>Personnel file · 77</RedLabel></div>
+          <div className={styles.label}>About me</div>
           <h2 id="profile-title" className={styles.title}>{PROFILE.name}</h2>
-          <div className={styles.role}><Caption>{PROFILE.role}</Caption></div>
+          <div className={styles.role}>{PROFILE.role}</div>
         </div>
 
         {reduced ? (
@@ -137,14 +129,13 @@ export function Profile() {
             </div>
           </>
         )}
-        <Sfx entry={JP.caseFile} className={styles.jp} />
 
         <div className={styles.specialties}>
           {PROFILE.specialties.map((s, n) => (
             // O degrau (slot) guarda o lugar e faz a saída; o card dentro dele faz a entrada.
             <div key={s.title} className={styles.slot} style={{ '--i': n } as CSSProperties}>
               <article data-testid="specialty" className={styles.card}>
-                <span className={styles.index} aria-hidden="true">00{n + 1}</span>
+                <span className={styles.index} aria-hidden="true">0{n + 1}</span>
                 <h3>{s.title}</h3>
                 <dl>
                   {s.items.map((i) => (
