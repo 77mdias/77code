@@ -3,7 +3,8 @@
 O mundo é preto e papel (DESIGN_V1.md §1); só as telas têm cor. Os filmes de rolagem saem do
 scripts/capture-projects.mjs (design/capturas/projetos/<slug>/{d,m}-film/0000.png ...).
 
-Uso: blender -b --python scripts/make-reels.py -- <slug> [--still]
+Uso: blender -b --python scripts/make-reels.py -- <slug> [--still] [--dive]
+  --dive: em vez do vídeo, quadros do mergulho na tela (largo: monitor, 120; em pé: celular, 90) para a ficha.
   --still: renderiza só o primeiro, o do meio e o último quadro em design/capturas/projetos/<slug>/reel-still-N.png.
 Saída: public/static/projects/<slug>/reel.mp4 (720p, H.264) e reel.webp (poster, primeiro quadro).
 Testado no Blender 5.3 (EEVEE). Sem semente: a cena é determinística.
@@ -210,6 +211,50 @@ scene.eevee.taa_render_samples = 32
 for prop in ("use_raytracing", "use_shadows", "use_gtao", "use_volumetric_shadows"):
     if hasattr(scene.eevee, prop):
         setattr(scene.eevee, prop, True)
+
+# Quadro do filme de rolagem em que o mergulho termina (largo, em pé): longe de preço e de número de exemplo.
+DIVE_END = {"autogiro": (45, 45), "lene-studio-beauty": (45, 45)}
+
+if "--dive" in args:
+    # Mergulho para a ficha contada na rolagem: a câmera sai da mesa e entra na tela (monitor no largo,
+    # celular em pé). Quadros .webp que a rolagem passa um a um (public/static/projects/<slug>/dive-w|dive-t).
+    from mathutils import Vector
+    cam.animation_data_clear()
+    target.animation_data_clear()
+    bpy.context.view_layer.update()
+    variants = (("w", mon, 1280, 720, 120, 1.42), ("t", phone, 720, 1280, 90, 0.78))
+    for v, body, w, h, n, dist in variants:
+        scene.render.resolution_x, scene.render.resolution_y = w, h
+        scene.frame_end = n
+        cam.data.lens = 34 if v == "w" else 30
+        end = body.matrix_world @ Vector((0, -dist, 0))
+        start = (1.9, -5.2, 1.5) if v == "w" else (2.2, -4.6, 1.4)
+        for frame, loc, tgt in ((1, start, (0.2, -0.3, 0.72)), (n, tuple(end), tuple(body.matrix_world.translation))):
+            cam.location, target.location = loc, tgt
+            cam.keyframe_insert("location", frame=frame)
+            target.keyframe_insert("location", frame=frame)
+        cam.data.dof.aperture_fstop = 4.0
+        # A tela começa parada no topo do site e só rola no fim do mergulho: a câmera chega no começo
+        # da página (assinatura no largo, hero no celular), nunca na faixa de preços que vem logo abaixo.
+        for m in ("site-desktop", "site-celular"):
+            next(nd for nd in bpy.data.materials[m].node_tree.nodes if nd.type == "TEX_IMAGE").image_user.frame_offset = -1 - (n - DIVE_END.get(SLUG, (45, 8))[0 if v == "w" else 1])
+        out_png = SRC / f"dive-{v}"
+        shutil.rmtree(out_png, ignore_errors=True)
+        if STILL:
+            for f in (1, n // 2, n):
+                scene.frame_set(f)
+                scene.render.filepath = str(SRC / f"dive-still-{v}-{f}.png")
+                bpy.ops.render.render(write_still=True)
+            continue
+        scene.render.filepath = str(out_png / "f_")
+        bpy.ops.render.render(animation=True)
+        out = ROOT / "public/static/projects" / SLUG / f"dive-{v}"
+        shutil.rmtree(out, ignore_errors=True)
+        out.mkdir(parents=True)
+        for k in range(1, n + 1):
+            subprocess.run(["magick", str(out_png / f"f_{k:04d}.png"), "-quality", "66", "-define", "webp:method=6",
+                            str(out / f"{k:03d}.webp")], check=True)
+    sys.exit(0)
 
 if STILL:
     for f in (1, FRAMES // 2, FRAMES):

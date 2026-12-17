@@ -20,14 +20,23 @@ test('lê caminhos com aspas, url() e query', () => {
   assert.deepEqual([...r].sort(), ['/static/hero/image-1.webp', '/static/logo.webp']);
 });
 
+test('o filme de uma ficha conta os quadros de 001 a N', () => {
+  const r = collectRefs(["film: frames('/static/projects/x/ritual-w/', 3),"]);
+  assert.ok(['001', '002', '003'].every((n) => r.has(`/static/projects/x/ritual-w/${n}.webp`)));
+  assert.ok(!r.has('/static/projects/x/ritual-w/004.webp'));
+});
+
 test('o repo está limpo', () => {
   const a = audit(process.cwd());
   assert.deepEqual(a.missing, []);
   assert.deepEqual(a.unused, []);
   assert.deepEqual(a.spaced, []);
   assert.deepEqual(a.leftovers, []);
-  // As provas das fichas (vídeos e prints em /static/projects/<slug>/) só carregam quando a ficha abre.
-  assert.ok(a.bytes < 16_000_000, `public/static com ${a.bytes} bytes`);
+  // Filmes, modelos e provas das fichas (/static/projects/<slug>/) só baixam quando a ficha abre:
+  // contam à parte, com teto por ficha.
+  assert.ok(a.bytes < 12_000_000, `public/static (fora das fichas) com ${a.bytes} bytes`);
+  // Cada visitante baixa só uma orientação dos filmes: ~5–7 MB no celular e ~8–10 MB no computador por ficha.
+  for (const [slug, b] of Object.entries(a.files)) assert.ok(b < 16_000_000, `ficha ${slug} com ${b} bytes`);
 });
 
 test('metadados de compartilhamento', () => {

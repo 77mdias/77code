@@ -95,7 +95,8 @@
 .spine {
   top: 58%;
   left: 50%;
-  font: 600 clamp(40px, 5.4vw, 84px) / 1 var(--f-title);
+  /* Nome longo encolhe para caber em pé na dobra (Humane: ~0.4em por letra). */
+  font: 600 min(clamp(40px, 5.4vw, 84px), calc(80cqh / (var(--len) * 0.4))) / 1 var(--f-title);
   letter-spacing: 0.04em;
   white-space: nowrap;
   transform: translate(-50%, -50%) skewY(var(--slope)) rotate(90deg);
@@ -121,25 +122,44 @@
 .cta::after { content: ''; display: block; width: 100%; height: 2px; margin-top: 6px; background: var(--red); }
 
 /* Estado aberto: mesmas três condições da largura (rolagem, foco, ponteiro). */
-.folds:not(:hover, :focus-within) .fold[data-active] .shot, .fold:has(:focus-visible) .shot { filter: none; }
-.folds:not(:hover, :focus-within) .fold[data-active] .spine, .fold:has(:focus-visible) .spine { clip-path: inset(0 0 100% 0); }
-.folds:not(:hover, :focus-within) .fold[data-active] .body, .fold:has(:focus-visible) .body { clip-path: inset(-10%); transition-delay: 0.15s; }
+:is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .shot { filter: none; }
+:is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .spine { clip-path: inset(0 0 100% 0); }
+:is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .body { clip-path: inset(-10%); transition-delay: 0.15s; }
 @media (hover: hover) {
   .fold:hover .shot { filter: none; }
   .fold:hover .spine { clip-path: inset(0 0 100% 0); }
   .fold:hover .body { clip-path: inset(-10%); transition-delay: 0.15s; }
 }
+/* Aberta no computador: a prévia de link preenche todo o espaço acima da faixa de texto (o número fica por
+   cima), presa pela esquerda, onde as prévias têm logo e título; o que sobra corta pela direita.
+   O !important vence o deslocamento de parallax que o GSAP escreve no style da imagem. */
+@media (min-width: 768px) {
+  :is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .link { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  :is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .shot { position: relative; inset: auto; width: 100%; height: 100%; object-fit: cover; object-position: left center; transform: none !important; }
+  :is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .body { position: relative; left: auto; bottom: auto; }
+  :is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .num { top: 12%; }
+}
+@media (min-width: 768px) and (hover: hover) {
+  .fold:hover .link { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .fold:hover .shot { position: relative; inset: auto; width: 100%; height: 100%; object-fit: cover; object-position: left center; transform: none !important; }
+  .fold:hover .body { position: relative; left: auto; bottom: auto; }
+  .fold:hover .num { top: 12%; }
+}
 
 /* Celular: o leque fica em pé, uma dobra por linha, com as bordas inclinadas dos lados. */
 @media (max-width: 767px) {
-  .folds { flex-direction: column; height: min(68svh, 620px); transform: rotate(-2deg); }
+  /* Área segura menos título e respiros: com 8 dobras a última passava da borda de baixo. */
+  .folds { flex-direction: column; height: min(calc(var(--safe-h) - 210px), 640px); transform: rotate(-2deg); }
+  /* Aberta no celular: alta o bastante para nome, resumo e botão (com 8 dobras, 3× cortava o nome). */
+  .folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible) { flex: 5; }
   .fold { margin: 0 0 -1px; clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%); }
   .fold:nth-child(even) { clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); }
-  .shot { inset: 0; width: 100%; }
+  .shot { inset: 0; width: 100%; object-position: center top; }
+  :is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .shot { transform: none !important; }
   .num { top: 50%; left: 9%; transform: translateY(-50%); }
-  .spine { top: 50%; left: 22%; font-size: 44px; transform: translateY(-50%); }
+  .spine { top: 50%; left: 22%; font-size: min(36px, 70cqh, calc(74cqw / (var(--len) * 0.4))); transform: translateY(-50%); }
   .body { width: 100%; padding: 14px 9% 18px; gap: 6px; }
-  .name { font-size: 48px; }
+  .name { font-size: min(44px, calc(82cqw / (var(--len) * 0.4))); }
   .summary { font-size: 14px; line-height: 1.35; }
   .folds:not(:hover, :focus-within) .fold[data-active] .num, .fold:has(:focus-visible) .num { top: 14%; transform: none; }
 }

@@ -1,0 +1,58 @@
+{
+ "prompts": {
+  "criptenv": "A heavy round steel bank vault door with a large combination dial, thick locking bolts and rivets, brushed dark metal with a small glowing green status light, realistic product render, no text, no logos",
+  "ateliesys": "A closed leather-bound appointment book with gold metal corners and a deep wine-red satin ribbon bookmark, elegant beauty salon style, cream and wine colors, realistic product render, no text, no logos",
+  "lene-studio-beauty": "A professional salon hair dryer in glossy cream with rose gold details and a concentrator nozzle, realistic product render, no text, no logos",
+  "autogiro": "A compact modern silver hatchback car, clean realistic proportions, glossy paint, chrome trim, no text, no logos, no license plate",
+  "nexa": "An abstract tabletop sculpture of four glossy glass spheres in cyan and electric blue connected by curved polished metal wires, like a node graph of an automation editor, on a small dark round base, no text",
+  "range77": "A futuristic esports gaming headset with a boom microphone, matte black with red accent lines and soft ear cushions, realistic product render, no text, no logos",
+  "criptenv-rack": "A compact black server rack cabinet with a glass door, rows of servers with small green and white status LEDs and neat cables, realistic product render, no text, no logos",
+  "ateliesys-bell": "A vintage polished brass reception desk service bell on a round dark wooden base, realistic product render, no text, no logos",
+  "lene-studio-beauty-scissors": "A pair of professional hair cutting scissors in polished steel with rose gold finger rings, lying open, realistic product render, no text, no logos",
+  "autogiro-key": "A modern car key fob with a black plastic remote and a metal key ring, realistic product render, no text, no logos",
+  "nexa-arm": "A small industrial robotic arm on a round base, white body with electric blue joints, realistic product render, no text, no logos",
+  "range77-mouse": "An esports gaming mouse, matte black with red accent lines and a thin red light strip, realistic product render, no text, no logos"
+ },
+ "preview": {
+  "criptenv": "01a27fad-14da-734e-9df1-7431d8840976",
+  "ateliesys": "01a27fad-25d9-7578-b067-b0d1fbd7f837",
+  "lene-studio-beauty": "01a27fad-3133-747d-9c77-66416d37d6b2",
+  "autogiro": "01a27fad-4379-769b-af04-c96173e72ea6",
+  "nexa": "01a27fad-57b9-72d1-a703-aebf0a5c1846",
+  "range77": "01a27fad-8e62-7532-8fda-41c3f94727d4",
+  "criptenv-rack": "01a27fb2-e50f-748d-9f24-48aaaa93acd1",
+  "ateliesys-bell": "01a27fb3-0ad1-7240-b1f1-81c74c9f1f92",
+  "lene-studio-beauty-scissors": "01a27fb3-1dcd-7531-a0a7-94d821ac6cca",
+  "autogiro-key": "01a27fb3-2e63-73fe-93b8-c2d20fec70d2",
+  "nexa-arm": "01a27fb3-3c24-7558-980f-8514d9bbec96",
+  "range77-mouse": "01a27fb3-6293-753e-bda0-fff85ba49563"
+ },
+ "refine": {
+  "criptenv": "01a27fae-b011-71a9-acdb-8889240dfb69",
+  "ateliesys": "01a27fae-b4de-77e6-8ccf-d31c79ecf268",
+  "lene-studio-beauty": "01a27fae-cd0a-7563-9901-eb2d45782f7e",
+  "autogiro": "01a27fae-d1ce-7101-9ce0-a49868306a02",
+  "nexa": "01a27fae-d671-7739-91cc-514aeefd2e0a",
+  "range77": "01a27fae-db00-710e-bc0e-ba314790aca5",
+  "criptenv-rack": "01a27fb4-dd76-7468-ab4a-65a27f866cc9",
+  "ateliesys-bell": "01a27fb6-2f3e-73af-ba84-90262ade444a",
+  "lene-studio-beauty-scissors": "01a27fb6-3542-754e-a7a2-561d89b4e90d",
+  "autogiro-key": "01a27fb6-3d26-762a-a610-87f6a5dc6b79",
+  "nexa-arm": "01a27fb6-44dc-73f6-8963-068c9dbb9ac6",
+  "range77-mouse": "01a27fb6-4a75-7229-b6e0-514bb5a6a9f9"
+ },
+ "credits": {
+  "criptenv": 15,
+  "ateliesys": 15,
+  "lene-studio-beauty": 15,
+  "autogiro": 15,
+  "nexa": 15,
+  "range77": 15,
+  "criptenv-rack": 15,
+  "ateliesys-bell": 15,
+  "lene-studio-beauty-scissors": 15,
+  "autogiro-key": 15,
+  "nexa-arm": 15,
+  "range77-mouse": 15
+ }
+}

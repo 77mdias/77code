@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const REF = /\/static\/[^"'`)\s?]+/g;
 const FRAMES = 40; // a abertura monta `/static/frames2/Image${i}.webp` de 1 a 40
+// Filme por rolagem das fichas: `frames('/static/.../', 120)` em src/content/cases.ts = 001.webp a 120.webp.
+const FILM = /frames\('(\/static\/[^']+\/)',\s*(\d+)\)/g;
 // Textos do autor original e fontes do site de referência, proibidos em src/, index.html e public/404.html.
 const LEFTOVER = /tenztan|tanmay|premee|Tez_leaves|Tenz_leaves|kiko|Space Grotesk|Noto Serif JP|Noto Sans JP|Dancing Script|Kaushan Script/i;
 
@@ -18,6 +20,9 @@ function walk(dir) {
 export function collectRefs(texts) {
   const refs = new Set();
   for (const text of texts) {
+    for (const [, dir, n] of text.matchAll(FILM)) {
+      for (let i = 1; i <= Number(n); i++) refs.add(`${dir}${String(i).padStart(3, '0')}.webp`);
+    }
     for (const [ref] of text.matchAll(REF)) {
       if (ref.includes('${i}')) {
         for (let i = 1; i <= FRAMES; i++) refs.add(ref.replace('${i}', String(i)));
@@ -45,7 +50,11 @@ export function audit(root) {
     missing: [...refs].filter((r) => !existsSync(join(publicDir, r))).sort(),
     unused: staticFiles.filter((f) => !refs.has(f)).sort(),
     spaced: walk(publicDir).filter((f) => relative(publicDir, f).includes(' ')).map((f) => relative(root, f)),
-    bytes: walk(join(publicDir, 'static')).reduce((sum, f) => sum + statSync(f).size, 0),
+    bytes: walk(join(publicDir, 'static')).filter((f) => !f.includes(`${sep}static${sep}projects${sep}`) || !relative(join(publicDir, 'static/projects'), f).includes(sep))
+      .reduce((sum, f) => sum + statSync(f).size, 0),
+    // Peso de cada ficha (public/static/projects/<slug>/): só baixa quando a ficha abre.
+    files: Object.fromEntries(readdirSync(join(publicDir, 'static/projects'), { withFileTypes: true }).filter((d) => d.isDirectory())
+      .map((d) => [d.name, walk(join(publicDir, 'static/projects', d.name)).reduce((sum, f) => sum + statSync(f).size, 0)])),
     leftovers,
   };
 }

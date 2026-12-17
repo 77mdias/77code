@@ -25,7 +25,8 @@ export function registerGsap() {
   // cena presa em que a pessoa está (e quanto dela já passou) e a rolagem volta para lá.
   let anchor: { pin: Element; at: number; past: number } | undefined;
   const lastPin = (ok: (t: ScrollTrigger) => boolean) =>
-    ScrollTrigger.getAll().filter((t) => t.pin && ok(t)).sort((a, b) => b.start - a.start)[0];
+    // Só os pins da página: os da ficha do projeto rolam dentro do <dialog>.
+    ScrollTrigger.getAll().filter((t) => t.pin && t.scroller === window && ok(t)).sort((a, b) => b.start - a.start)[0];
   addEventListener('scroll', () => {
     const st = lastPin((t) => t.start <= scrollY);
     anchor = st && { pin: st.pin!, at: Math.min(1, (scrollY - st.start) / (st.end - st.start)), past: Math.max(0, scrollY - st.end) };

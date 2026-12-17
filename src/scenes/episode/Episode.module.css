@@ -1,0 +1,139 @@
+/* Ficha contada na rolagem: cada cena ocupa a tela do <dialog> e fica presa enquanto a rolagem a conta. */
+.ep { position: relative; background: var(--ink); color: var(--paper); }
+/* "Back to the files" sempre à mão, por cima das cenas. */
+.ep > button:first-child { position: fixed; z-index: 30; top: 14px; left: 16px; padding: 10px 12px; background: var(--ink); }
+
+.open, .case, .reveal, .film, .strip { position: relative; height: 100dvh; overflow: hidden; }
+
+.idx { display: block; margin-bottom: -0.1em; color: transparent; -webkit-text-stroke: 2px currentColor; font: 700 clamp(72px, 9vw, 140px) / 0.8 var(--f-title); }
+.title { margin-bottom: 10px; font: 800 clamp(22px, 2.4vw, 32px) / 1.05 var(--f-section); letter-spacing: -0.02em; }
+.part { margin: 18px 0 8px; color: var(--ink-soft); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
+.part:first-child { margin-top: 0; }
+
+/* 1. Abertura: o 3D ocupa a cena; o nome e o dossiê ficam embaixo à esquerda. */
+.poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(0.35); }
+.ep[data-gl='on'] .poster { visibility: hidden; }
+.gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+.openText { position: absolute; z-index: 2; left: 4vw; bottom: 7vh; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 72vw; }
+/* Título sobre a cena (DESIGN_V1.md §3): contorno de nanquim e sombra chapada, legível sobre as unhas claras. */
+.name { font: 700 var(--t-eyecatch) / 0.84 var(--f-title); letter-spacing: 0.02em; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 5px 5px 0 var(--ink); }
+.line { display: inline-block; overflow: clip; vertical-align: bottom; padding-top: 0.1em; }
+.word { display: inline-block; }
+.meta { display: grid; grid-template-columns: 1fr 0.6fr 1.6fr 0.8fr; width: min(100%, 860px); margin: 0; border-top: 1px solid rgb(243 240 232 / 0.3); }
+.meta div { padding: 10px 14px 0 0; }
+.meta div + div { padding-left: 14px; border-left: 1px solid rgb(243 240 232 / 0.3); }
+.meta dt { margin-bottom: 4px; color: rgb(243 240 232 / 0.6); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
+.meta dd { margin: 0; font: 400 15px / 1.35 var(--f-body); }
+.hint { font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.8; }
+
+/* 2. O caso: folha à esquerda, as fotos dela caindo numa pilha à direita. */
+.caseSheet { position: absolute; z-index: 2; top: 12vh; left: 5vw; width: min(40vw, 560px); padding: clamp(18px, 2.4vw, 32px); color: var(--ink); rotate: -1deg; }
+.clues { margin: 0; padding-left: 18px; }
+.clues li + li { margin-top: 6px; }
+.pile { position: absolute; top: 10vh; right: 5vw; width: min(48vw, 760px); height: 74vh; }
+.photo {
+  position: absolute;
+  left: calc(var(--i) * 13%);
+  top: calc(var(--i) * 6%);
+  width: 42%;
+  margin: 0;
+  padding: 8px 8px 30px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 8px 8px 0 rgb(0 0 0 / 0.45);
+  rotate: var(--r);
+}
+.photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; }
+/* Print de site (deitado): foto mais larga, no formato da tela. */
+.photo:not([data-tall]) { width: 56%; }
+.photo:not([data-tall]) img { aspect-ratio: 16 / 10; }
+.photo figcaption { position: absolute; left: 10px; bottom: 7px; font: 400 14px / 1 var(--f-type); }
+.caseStory { position: absolute; z-index: 2; left: 5vw; bottom: 6vh; width: min(38vw, 520px); }
+.caseStory p, .filmCard p, .revealCard p { max-width: 52ch; }
+
+/* 3. A identidade: o oval cresce e mostra o site em cor. */
+.mask { position: absolute; inset: 0; clip-path: ellipse(78% 92% at 50% 50%); }
+.mask picture { display: contents; }
+.maskImg { width: 100%; height: 100%; object-fit: cover; }
+.logo { position: absolute; z-index: 2; top: 50%; left: 50%; width: min(26vmin, 220px); margin: calc(min(26vmin, 220px) * -0.75) 0 0 calc(min(26vmin, 220px) * -0.5); filter: invert(1) drop-shadow(4px 4px 0 var(--ink)); }
+.revealCard { position: absolute; z-index: 3; left: 4vw; bottom: 8vh; width: min(460px, 90vw); padding: clamp(18px, 2.4vw, 30px); color: var(--ink); rotate: -1.5deg; }
+.palette { display: flex; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.swatch { width: 38px; height: 52px; border: 2px solid var(--ink); transform-origin: bottom; }
+
+/* 4 e 5. Filmes do Blender: o canvas cobre a cena; cartão do capítulo e passos por cima. */
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stills { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding: 18vh 4vw 4vh; }
+.stills img { width: 100%; height: auto; border: 4px solid var(--paper); }
+.filmCard { position: absolute; z-index: 2; top: 12vh; left: 4vw; width: min(420px, 88vw); padding: clamp(18px, 2.4vw, 28px); color: var(--ink); rotate: -1deg; }
+.dive .filmCard { left: auto; right: 4vw; top: auto; bottom: 14vh; rotate: 1deg; }
+.beats { position: absolute; z-index: 2; right: 4vw; bottom: 10vh; display: grid; gap: 10px; width: min(380px, 88vw); margin: 0; padding: 0; list-style: none; }
+.dive .beats { right: auto; left: 4vw; top: 12vh; bottom: auto; }
+.beats li { padding: 10px 12px; background: rgb(13 13 13 / 0.78); font: 400 14px / 1.35 var(--f-body); opacity: 0.4; transition: opacity 0.3s; }
+.beats li[data-on] { opacity: 1; box-shadow: inset 3px 0 0 var(--red); }
+.beats strong { display: block; font: 800 16px / 1.2 var(--f-section); }
+.beatNum { display: block; margin-bottom: 4px; color: var(--red); font: 700 var(--t-label) / 1 var(--f-mono); letter-spacing: 0.22em; }
+.bar { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 4px; background: rgb(243 240 232 / 0.15); }
+.bar i { display: block; height: 100%; background: var(--red); transform: scaleX(0); transform-origin: left; }
+
+/* 6. A tira: telas do site correndo para o lado. */
+.stripLabel { position: absolute; z-index: 2; top: 12vh; left: 4vw; padding: 4px 8px; background: var(--red); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
+/* Centralizada pela cena (flex), não por translate: o GSAP zera o translate quando move a tira para o lado. */
+.strip { display: flex; align-items: center; }
+.track { position: relative; display: flex; align-items: center; gap: 4vw; padding-left: 8vw; }
+.shot { flex: none; width: min(44vw, 720px); margin: 0; }
+.shot[data-tall] { width: min(17vw, 280px); }
+.shot img { display: block; width: 100%; height: auto; border: 6px solid var(--paper); }
+.shot figcaption { margin-top: 10px; font: 700 var(--t-label) / 1.3 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
+
+/* 7. Fecho: folha da solução, carimbo e o próximo arquivo. */
+.close { position: relative; display: flex; flex-direction: column; gap: clamp(28px, 6vh, 64px); min-height: 100dvh; padding: 14vh 4vw 8vh; justify-content: flex-end; }
+.closeSheet { width: min(680px, 100%); padding: clamp(20px, 3vw, 36px); color: var(--ink); }
+.stamp { position: absolute; top: 16vh; right: 16vw; transform-origin: center; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tags li { padding: 6px 10px; background: var(--ink); color: var(--paper); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.refs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.host { font: 700 13px / 1.2 var(--f-mono); }
+
+/* Classes de marcação (sem estilo próprio): usadas pelo Episode.tsx para achar cada filme. */
+.ritual, .dive { --film: 1; }
+
+@media (max-width: 1023px) {
+  .meta { grid-template-columns: 1fr 1fr; row-gap: 10px; }
+  .meta div:nth-child(3) { padding-left: 0; border-left: 0; }
+}
+
+@media (max-width: 767px) {
+  .openText { left: 5vw; right: 5vw; bottom: 5vh; max-width: none; }
+  .meta dd { font-size: 13px; }
+  .caseSheet { top: 9vh; left: 5vw; width: 90vw; font-size: 14px; }
+  .clues { display: none; }
+  .caseSheet .part:nth-of-type(2) { display: none; }
+  .pile { top: auto; bottom: 25vh; right: 5vw; width: 90vw; height: 30vh; }
+  .photo { width: 40%; left: calc(var(--i) * 15%); top: calc(var(--i) * 4%); }
+  .caseStory { left: 5vw; right: 5vw; bottom: 2vh; width: auto; font-size: 13px; line-height: 1.4; }
+  .caseStory .idx { display: none; }
+  .logo { width: 30vmin; margin: -24vmin 0 0 -15vmin; }
+  .revealCard { bottom: 4vh; font-size: 14px; }
+  .filmCard { top: 9vh; font-size: 14px; }
+  .filmCard .idx { font-size: 56px; }
+  .dive .filmCard { bottom: 18vh; }
+  .beats { right: 5vw; bottom: 3vh; gap: 6px; }
+  .beats li:not([data-on]) { display: none; }
+  .dive .beats { top: auto; bottom: 3vh; left: 5vw; }
+  .shot { width: 78vw; }
+  .shot[data-tall] { width: 46vw; }
+  .stamp { right: 4vw; top: 4vh; scale: 0.75; }
+}
+
+/* Menos movimento: sem pin nem 3D; cada cena aparece pronta, na ordem da história. */
+.ep[data-reduced] :is(.open, .case, .reveal, .film, .strip) { height: auto; min-height: 100dvh; overflow: visible; }
+.ep[data-reduced] .poster { position: relative; display: block; height: 70dvh; filter: none; }
+.ep[data-reduced] .openText { position: relative; inset: auto; padding: 24px 4vw; }
+.ep[data-reduced] :is(.caseSheet, .caseStory, .revealCard, .filmCard, .beats, .pile, .logo) { position: relative; inset: auto; margin: 24px 4vw; translate: none; }
+.ep[data-reduced] .pile { display: flex; flex-wrap: wrap; gap: 12px; width: auto; height: auto; }
+.ep[data-reduced] .photo { position: relative; inset: auto; width: min(220px, 42vw); }
+.ep[data-reduced] .mask { position: relative; height: 70dvh; clip-path: none; }
+.ep[data-reduced] .logo { margin: 24px 4vw; }
+.ep[data-reduced] .track { position: relative; top: auto; left: auto; translate: none; flex-wrap: wrap; padding: 18vh 4vw 4vh; }
+.ep[data-reduced] .beats li { display: block; opacity: 1; }
+.ep[data-reduced] .bar { display: none; }

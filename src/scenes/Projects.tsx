@@ -109,10 +109,10 @@ export function Projects() {
             <ul className={styles.folds} style={{ '--n': CASES.length } as CSSProperties}>
               {CASES.map((c, i) => (
                 // Com menos movimento não há rolagem abrindo as dobras: todas já mostram o resumo.
-                <li key={c.slug} className={styles.fold} style={{ '--i': i + 1 } as CSSProperties}
+                <li key={c.slug} className={styles.fold} style={{ '--i': i + 1, '--len': c.name.length } as CSSProperties}
                   data-testid="project" data-active={reduced || i === active || undefined}>
                   <button type="button" className={styles.link} onClick={() => show(c.slug, 'pushState')}>
-                    <img className={styles.shot} src={c.screenshot.desktop} width={1440} height={900} alt="" loading="lazy" />
+                    <img className={styles.shot} src={c.preview} width={1200} height={630} alt="" loading="lazy" />
                     <span className={styles.num} aria-hidden="true">0{c.number}</span>
                     <span className={styles.spine} aria-hidden="true">{c.name}</span>
                     <span className={styles.body}>

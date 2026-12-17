@@ -22,19 +22,25 @@ test('cada caso tem 2 a 4 pistas, stack e captura que existe', () => {
   }
 });
 
-test('cada ficha conta a história em 3 a 5 capítulos, com vídeo e provas que existem', () => {
+test('cada ficha é um episódio com abertura, dois filmes do Blender, fotos e tira que existem', () => {
   for (const c of CASES) {
-    assert.ok(c.story.length >= 3 && c.story.length <= 5, `${c.slug}: capítulos`);
+    assert.ok(c.story.length >= 4 && c.story.length <= 5, `${c.slug}: capítulos`);
     assert.ok(Object.values(c.meta).every(Boolean), `${c.slug}: cabeçalho`);
-    const files = [c.reel.video, c.reel.poster];
-    for (const e of [...c.story.flatMap((s) => s.exhibit ?? []), ...c.board]) {
+    const ep = c.episode;
+    const files = [
+      ...(ep.stage.kind === 'nails' ? [ep.stage.nail, ep.stage.bottle] : []),
+      ep.reveal.image, ep.reveal.imageTall, ...(ep.reveal.logo ? [ep.reveal.logo] : []),
+    ];
+    for (const e of [...ep.photos, ...ep.strip]) {
       assert.ok(e.alt && e.caption, `${c.slug}: ${e.src} sem alt ou legenda`);
       files.push(e.src);
-      if (e.src.endsWith('.mp4')) {
-        assert.ok(e.poster, `${c.slug}: ${e.src} sem poster`);
-        files.push(e.poster!);
-      }
     }
+    // os quadros de cada filme existem do primeiro ao último (o check-assets confere o resto)
+    const open = ep.stage.kind === 'film' ? [ep.stage.wide, ep.stage.tall] : [];
+    for (const f of [...open, ep.film.wide, ep.film.tall, ep.dive.wide, ep.dive.tall]) {
+      files.push(`${f.dir}001.webp`, `${f.dir}${String(f.count).padStart(3, '0')}.webp`);
+    }
+    assert.ok(ep.film.beats.length >= 2 && ep.palette.length >= 3, `${c.slug}: passos e paleta`);
     for (const f of files) assert.ok(existsSync('public' + f), `${c.slug}: ${f}`);
   }
 });
