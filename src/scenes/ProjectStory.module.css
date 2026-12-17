@@ -153,7 +153,7 @@
 
 /* Larguras ópticas do Cabinet Grotesk. Nomes compostos ocupam duas linhas. */
 .story[data-project="ateliesys"] { --accent: #ff95ae; --title: 17.4vw; }
-.story[data-project="ana-julia-nail-design"] { --accent: #ffadbf; --title: 14.3vw; }
+.story[data-project="ana-julia-nail-design"] { --accent: var(--polish-light); --title: 14.3vw; }
 .story[data-project="lene-studio-beauty"] { --accent: #efbe8c; --title: 13.9vw; }
 .story[data-project="atrio"] { --accent: #5adeac; --title: 30vw; }
 .story[data-project="autogiro"] { --accent: #ff7949; --title: 17vw; }
@@ -166,4 +166,20 @@
 .story:not([data-project="criptenv"]) .end .chapter h3 > span:last-child,
 .story:not([data-project="criptenv"]) .end button:hover {
   color: color-mix(in srgb, var(--accent) 49%, black);
+}
+
+@property --polish-light {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff889e;
+}
+@property --polish-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #5a0e1f;
+}
+.story[data-project="ana-julia-nail-design"] .end .chapter h3 > span:last-child,
+.story[data-project="ana-julia-nail-design"] .end button:hover { color: var(--polish-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .story[data-project="ana-julia-nail-design"] { transition: --polish-light .48s, --polish-ink .48s; }
 }

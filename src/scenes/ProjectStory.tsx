@@ -2,10 +2,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import gsap from 'gsap';
 import { useMedia, useReducedMotion } from '../lib/motion.ts';
 import { createFilm, frameSrc } from './episode/film.ts';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { stories } from '../content/stories.ts';
 import type { CaseFile } from '../content/cases.ts';
 import { createCaptions, useStoryMotion } from './StoryMotion.ts';
+import { NailStudio, shades } from './NailStudio.tsx';
 import s from './ProjectStory.module.css';
 
 type Props = { data: CaseFile; next: CaseFile; onNext: () => void; onClose: () => void };
@@ -83,12 +84,15 @@ function Chapter({ lines, text }: { lines: string[]; text: string }) {
 export function ProjectStory({ data, next, onNext, onClose }: Props) {
   const reduced = useReducedMotion();
   const root = useRef<HTMLElement>(null);
+  const isNailDesign = data.slug === 'ana-julia-nail-design';
+  const [shade, select] = useState(shades[0]);
+  const theme = isNailDesign ? { '--polish-ink': shade.ink, '--polish-light': shade.light } as CSSProperties : undefined;
   const [paused, setPaused] = useState(false);
   useStoryMotion(root, reduced, data.slug);
   const story = stories[data.slug];
   const [first, second, third, fourth] = story.chapters;
   return (
-    <article data-project={data.slug} className={s.story} ref={root}>
+    <article style={theme} data-project={data.slug} className={s.story} ref={root}>
       <nav>
         <button onClick={onClose}>← Projects</button>
         {data.url && <a href={data.url} target="_blank" rel="noopener noreferrer">View the site ↗</a>}
@@ -107,6 +111,7 @@ export function ProjectStory({ data, next, onNext, onClose }: Props) {
           <span aria-hidden="true">↓</span>
         </div>
       </header>
+      {isNailDesign && <NailStudio shade={shade} select={select} reduced={reduced} />}
       <Sequence name="film" data={data} alt={story.alt} />
       <Chapter {...first} />
       <div className={s.band}>

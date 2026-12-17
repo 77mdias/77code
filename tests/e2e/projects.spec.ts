@@ -145,7 +145,7 @@ test('Ana Julia mostra o ritual e a aproximação da tela quadro a quadro, inclu
   await folds(page).nth(2).locator('button').click();
   const dialog = file(page);
   await expect(dialog.locator('h2')).toHaveText(CASES[2].name);
-  await expect(dialog.locator('canvas')).toHaveCount(2);
+  await expect(dialog.locator('[data-sequence] canvas')).toHaveCount(2);
   for (const name of ['film', 'dive'] as const) {
     const scene = dialog.locator(`[data-sequence="${name}"]`);
     const { dir, count } = CASES[2].episode[name].wide;
@@ -188,7 +188,7 @@ test('CriptEnv sincroniza as frases com os dois filmes nos dois sentidos', async
   await scrollThrough(page, '#projects', 0.5);
   await folds(page).first().locator('button').click();
   const dialog = file(page);
-  await expect(dialog.locator('canvas')).toHaveCount(2);
+  await expect(dialog.locator('[data-sequence] canvas')).toHaveCount(2);
   for (const name of ['film', 'dive'] as const) {
     const scene = dialog.locator(`[data-sequence="${name}"]`);
     const captions = scene.locator('[data-cue]');
@@ -206,4 +206,25 @@ test('CriptEnv sincroniza as frases com os dois filmes nos dois sentidos', async
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(dialog.locator('canvas, [data-cue]')).toHaveCount(0);
+});
+
+test('Ana Julia muda o esmalte e os destaques pelo teclado sem afetar o próximo projeto', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await waitLoader(page);
+  await folds(page).nth(2).locator('button').click();
+  const dialog = file(page);
+  const palette = dialog.getByRole('group', { name: 'Choose a nail polish color' });
+  await expect(palette.getByRole('button')).toHaveCount(5);
+  await expect(palette.getByRole('button', { name: 'Wine' })).toHaveAttribute('aria-pressed', 'true');
+  const blue = palette.getByRole('button', { name: 'Blue' });
+  await blue.press('Enter');
+  await expect(blue).toHaveAttribute('aria-pressed', 'true');
+  await expect(palette.locator('[aria-pressed=true]')).toHaveCount(1);
+  await expect(dialog.locator('em')).toHaveCSS('color', 'rgb(26, 53, 168)');
+  await expect(dialog.locator('header svg')).toHaveCSS('fill', 'rgb(142, 175, 255)');
+  await expect(dialog.getByRole('img', { name: /blue polish/ })).toBeVisible();
+  await dialog.getByTestId('next-project').click();
+  await expect(palette).toHaveCount(0);
+  await expect(dialog.locator('header svg')).not.toHaveCSS('fill', 'rgb(142, 175, 255)');
 });
