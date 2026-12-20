@@ -191,16 +191,17 @@ test('celular: a faixa e a navegação da ficha usam ícones gráficos', async (
 
   const dialog = file(page);
   await expect(dialog.locator('h2')).toHaveText('ATELIESYS');
-  const pause = dialog.getByRole('button', { name: 'Pause marquee' });
-  const track = pause.locator('..').locator('[aria-hidden="true"]').first();
+  const controls = dialog.getByRole('button', { name: /^(Pause|Play) marquee$/ });
+  const track = controls.locator('..').locator('div[aria-hidden="true"]');
   await expect(track.locator('svg[aria-hidden="true"]')).toHaveCount(stories.ateliesys.marquee.length * 2);
   await expect(track).toContainText('book');
   await expect(dialog).not.toContainText(/[✳↗▶]/);
-  await pause.click();
+  await expect(controls).toHaveAccessibleName('Pause marquee');
+  await controls.click();
   await expect(track).toHaveCSS('animation-play-state', 'paused');
-  const play = dialog.getByRole('button', { name: 'Play marquee' });
-  await expect(play.locator('svg[aria-hidden="true"]')).toBeVisible();
-  await play.click();
+  await expect(controls).toHaveAccessibleName('Play marquee');
+  await expect(controls.locator('svg[aria-hidden="true"]')).toBeVisible();
+  await controls.click();
   await expect(track).toHaveCSS('animation-play-state', 'running');
 
   const link = dialog.getByRole('link', { name: 'View the site' });
