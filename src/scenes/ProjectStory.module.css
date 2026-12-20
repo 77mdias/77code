@@ -15,6 +15,7 @@
   text-decoration: none;
   font: inherit;
 }
+.arrow { width: .72em; height: .72em; vertical-align: .01em; }
 .story :focus-visible { outline-color: currentColor; }
 .story nav, .deck, .story ul {
   display: flex;
@@ -81,6 +82,13 @@
   letter-spacing: -.05em;
   animation: travel 22s linear infinite;
 }
+.marqueeWord { display: inline-block; white-space: nowrap; }
+.marqueeWord svg {
+  width: .8em;
+  height: .8em;
+  margin-inline: .16em;
+  vertical-align: -.04em;
+}
 @keyframes travel { to { transform: translateX(-50%); } }
 .band button {
   position: absolute;
@@ -92,8 +100,10 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  font: 16px/1 Arial;
+  display: grid;
+  place-items: center;
 }
+.band button svg { width: 16px; height: 16px; }
 .end { background: #f6f4ed; color: #101010; padding: 0 var(--edge); }
 .end .chapter { padding: 8vw 0 5vw; }
 .end .chapter h3 > span:last-child { color: #c63310; }
@@ -120,7 +130,7 @@
   .sequence div { position: relative; height: auto; }
   .sequence img { display: block; position: static; height: auto; }
   .track { animation: none; font-size: 6.5vw; width: 100%; justify-content: center; text-align: center; white-space: normal; }
-  .track span + span { display: none; }
+  .track > span + span { display: none; }
 }
 
 .cue {
