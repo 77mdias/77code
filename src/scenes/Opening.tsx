@@ -3,10 +3,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { JP } from '../content/jp.ts';
-import { PROFILE } from '../content/profile.ts';
+import { ROLE_LINES } from '../content/profile.ts';
 import { Sfx } from '../ui/Sfx.tsx';
-import { RedLabel } from '../ui/RedLabel.tsx';
-import { Caption } from '../ui/Caption.tsx';
 import { Steam } from '../ui/Steam.tsx';
 import { BG_MOBILE, BG_MOBILE_QUERY, BG_SIZES, BG_SRC, BG_SRCSET, FRAME_COUNT, frameForProgress, frameUrl, loadImage, nearestLoaded } from '../lib/frames.ts';
 import { registerGsap, useReducedMotion } from '../lib/motion.ts';
@@ -57,6 +55,11 @@ export function Opening({ ready, onFrames }: { ready: boolean; onFrames: (settle
 
   useGSAP(() => {
     if (reduced) return;
+    // A entrada atua só nos textos, sem disputar a camada de parallax.
+    gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'transform,opacity' } })
+      .from('h1', { y: 24, opacity: 0.25, duration: 0.7 })
+      .from(`.${styles.role} > span`, { x: -24, opacity: 0, duration: 0.55, stagger: 0.095 }, 0.16);
+
     const layers = { stage: stage.current!, me: me.current!, fg: fg.current! };
     const fine = matchMedia('(pointer: fine)').matches;
 
@@ -102,7 +105,6 @@ export function Opening({ ready, onFrames }: { ready: boolean; onFrames: (settle
         <div className={styles.lamp} />
         {!reduced && <DustCanvas className={styles.dust} />}
         <Steam className={styles.steam} />
-        <Sfx entry={JP.rain} className={styles.rainSfx} />
       </div>
       <div className={styles.cloud} />
       <div ref={me} className={styles.layer}>
@@ -117,12 +119,13 @@ export function Opening({ ready, onFrames }: { ready: boolean; onFrames: (settle
       </div>
       <div ref={fg} className={styles.layer}>
         <div className={styles.titleBlock}>
-          <RedLabel>CASE FILE 77 · EPISODE 01</RedLabel>
           <h1 className={styles.title}>DIAS77</h1>
-          <Caption>{PROFILE.role}</Caption>
         </div>
-        <Sfx entry={JP.caseFile} className={styles.vertical} />
+        <p className={styles.role}>
+          {ROLE_LINES.map((line, i) => <span key={line}>{i > 0 && ' '}{line}</span>)}
+        </p>
       </div>
+      <Sfx entry={JP.prosperity} className={styles.prosperity} />
       <div className={styles.frame} />
     </section>
   );

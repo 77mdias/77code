@@ -57,6 +57,7 @@ test('a casca estática desenha a abertura no mesmo lugar que o React', async ({
   release();
   await waitLoader(page);
   await expect(page.locator('#shell')).toHaveCount(0);
+  await expect(page.locator('h1')).toHaveCSS('transform', 'none');
   const react = await boxes(['#opening picture img', '[data-testid="jean-frame"]', 'h1']);
   // Até 1% da largura: o quadro do React respira (scale 0.994).
   react.forEach((b, i) => b.forEach((v, j) => expect(Math.abs(v - shell[i][j])).toBeLessThanOrEqual(Math.max(2, b[2] * 0.01))));
@@ -69,7 +70,7 @@ test('a etiqueta de progresso some ao chegar a 100%', async ({ page }) => {
   await page.goto('/');
   await waitLoader(page);
   const tag = page.getByTestId('loading');
-  await expect(tag).toHaveText(/opening the file… \d+%/);
+  await expect(tag).toHaveText(/Loading… \d+%/);
   await expect(tag).not.toContainText('100%');
   // Etiqueta no canto de baixo à esquerda, não a tela inteira.
   const b = (await tag.boundingBox())!;
@@ -160,11 +161,29 @@ test('menos movimento', async ({ page }) => {
   await expect(page.locator('canvas')).toHaveCount(0);
 });
 
-test('japonês acessível', async ({ page }) => {
+test('abertura com a frase vertical em japonês', async ({ page }) => {
   await page.goto('/');
   await waitLoader(page);
-  await expect(page.locator('#opening span', { hasText: JP.rain.text })).toHaveAttribute('aria-hidden', 'true');
-  const label = page.locator('#opening span', { hasText: JP.caseFile.text });
-  await expect(label).toHaveAttribute('lang', 'ja');
-  await expect(label).toHaveAttribute('aria-label', 'case file no. 77');
+  const phrase = page.locator('#opening [lang=ja]');
+  await expect(phrase).toHaveText('繁栄の日々');
+  await expect(phrase).toHaveCSS('writing-mode', 'vertical-rl');
+  await expect(phrase).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#opening')).not.toContainText(JP.rain.text);
+  await expect(page.locator('#opening')).not.toContainText(JP.caseFile.text);
 });
+
+for (const width of [360, 1440]) {
+  test(`abertura apresenta o cargo sem rótulos de investigação em ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await waitLoader(page);
+    const opening = page.locator('#opening');
+    await expect(opening).not.toContainText(/case file|episode|full cycle/i);
+    await expect(opening).toContainText('Creative developer');
+    await expect(opening).toContainText('Forward Deployed Engineer & AI Engineer');
+    const role = page.locator('#opening p');
+    await expect(role).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(role.locator('span').last()).toHaveCSS('opacity', '1');
+    await expect(role).toBeInViewport({ ratio: 1 });
+  });
+}

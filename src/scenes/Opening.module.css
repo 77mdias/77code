@@ -75,45 +75,61 @@
   transform-origin: 50% 100%;
 }
 
-.titleBlock {
+:global(#shell .block), .titleBlock {
   position: absolute;
   top: 9%;
   left: 7%;
-  display: grid;
-  justify-items: start;
-  gap: 10px;
 }
 
 /* DESIGN.md §3: letra papel, contorno de tinta e sombra chapada, nunca borrada */
-.title {
-  font: 700 var(--t-hero) / 0.8 var(--f-title);
+:global(#shell .title), .title {
+  font: 700 min(1.15 * var(--t-hero), 39svh) / 0.8 var(--f-title);
   color: var(--paper);
   -webkit-text-stroke: 2px var(--ink);
   paint-order: stroke fill;
   text-shadow: 5px 5px 0 var(--ink);
 }
 
-.opening .rainSfx,
-.opening .vertical {
+:global(#shell .caption), .role {
   position: absolute;
+  bottom: 9%;
+  left: 7%;
+  isolation: isolate;
   color: var(--paper);
+  font: 400 min(3.65vw, 7svh) / 1.14 Anton, Impact, sans-serif;
+  text-transform: uppercase;
+  text-shadow: 0.05em 0.06em 0 var(--ink);
+  -webkit-text-stroke: 0.055em var(--ink);
   paint-order: stroke fill;
 }
-.opening .rainSfx {
-  left: 40%;
-  top: 34%;
-  font-size: clamp(16px, 3.4vw, 40px);
-  -webkit-text-stroke: 2px var(--ink);
-  rotate: -8deg;
-  opacity: 0.95;
+
+:global(#shell .caption)::before, .role::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -65% -32%;
+  background: radial-gradient(ellipse at 44% 50%, rgb(0 0 0 / 0.84) 15%, transparent 70%);
+  pointer-events: none;
 }
-.opening .vertical {
+
+:global(#shell .caption > span), .role > span { display: block; }
+:global(#shell .caption > span:first-child), .role > span:first-child {
+  font-size: 0.58em;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.38em;
+}
+
+.opening .prosperity {
+  position: absolute;
   top: 9%;
   right: 6%;
   writing-mode: vertical-rl;
-  font-size: clamp(12px, 1.7vw, 16px);
-  letter-spacing: 0.3em;
-  -webkit-text-stroke: 1px var(--ink);
+  color: var(--paper);
+  font-size: clamp(18px, min(2vw, 4svh), 34px);
+  letter-spacing: 0.24em;
+  -webkit-text-stroke: 0.1em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 2px 2px 0 var(--ink);
 }
 
 /* Moldura da página: respiro de papel e traço de nanquim (DESIGN.md §5). */
@@ -127,7 +143,10 @@
 
 @media (max-width: 767px) {
   .jean { --h: 62svh; left: 50%; }
-  .titleBlock { top: 7%; left: 6%; }
+  :global(#shell .block), .titleBlock { top: 7%; left: 6%; }
+  :global(#shell .title), .title { font-size: min(40vw, 21svh); }
+  :global(#shell .caption), .role { left: 7%; bottom: 10%; font-size: min(7.4vw, 5.2svh); }
+  .opening .prosperity { top: 7%; font-size: clamp(16px, 5vw, 22px); }
   .frame { border-width: 6px; }
 }
 
