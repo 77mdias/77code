@@ -81,6 +81,14 @@ function Chapter({ lines, text }: { lines: string[]; text: string }) {
   );
 }
 
+function DiagonalArrow() {
+  return (
+    <svg className={s.arrow} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path d="M4 20 20 4M7 4h13v13" stroke="currentColor" strokeWidth="3" />
+    </svg>
+  );
+}
+
 export function ProjectStory({ data, next, onNext, onClose }: Props) {
   const reduced = useReducedMotion();
   const root = useRef<HTMLElement>(null);
@@ -95,7 +103,7 @@ export function ProjectStory({ data, next, onNext, onClose }: Props) {
     <article style={theme} data-project={data.slug} className={s.story} ref={root}>
       <nav>
         <button onClick={onClose}>← Projects</button>
-        {data.url && <a href={data.url} target="_blank" rel="noopener noreferrer">View the site ↗</a>}
+        {data.url && <a href={data.url} target="_blank" rel="noopener noreferrer">View the site <DiagonalArrow /></a>}
       </nav>
       <header>
         <div className={s.brand}>
@@ -116,10 +124,26 @@ export function ProjectStory({ data, next, onNext, onClose }: Props) {
       <Chapter {...first} />
       <div className={s.band}>
         <div aria-hidden="true" className={s.track} style={{ animationPlayState: paused ? 'paused' : 'running' }}>
-          {[0, 1].map(n => <span key={n}>{story.marquee} ✳&nbsp;</span>)}
+          {[0, 1].map(copy => (
+            <span key={copy}>
+              {story.marquee.map(word => (
+                <span className={s.marqueeWord} key={word}>
+                  {word}
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M12 2v20M2 12h20M4.2 4.2l15.6 15.6M19.8 4.2 4.2 19.8" stroke="currentColor" strokeWidth="3" />
+                  </svg>
+                </span>
+              ))}
+            </span>
+          ))}
         </div>
-        {!reduced && <button aria-label={paused ? 'Play marquee' : 'Pause marquee'}
-          onClick={() => setPaused(!paused)}>{paused ? '▶' : 'Ⅱ'}</button>}
+        {!reduced && (
+          <button aria-label={paused ? 'Play marquee' : 'Pause marquee'} onClick={() => setPaused(!paused)}>
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+              <path d={paused ? 'M5 2 14 8 5 14Z' : 'M4 2h2v12H4zM10 2h2v12h-2z'} />
+            </svg>
+          </button>
+        )}
       </div>
       <Chapter {...second} />
       <Sequence name="dive" data={data} alt={`A close-up of the ${data.name} website`} />
@@ -128,7 +152,7 @@ export function ProjectStory({ data, next, onNext, onClose }: Props) {
         <Chapter {...fourth} />
         <p>{data.meta.role}</p>
         <ul aria-label="Stack">{data.stack.map(item => <li key={item}>{item}</li>)}</ul>
-        <button data-testid="next-project" onClick={onNext}><small>Next project</small>{next.name} ↗</button>
+        <button data-testid="next-project" onClick={onNext}><small>Next project</small>{next.name} <DiagonalArrow /></button>
       </section>
     </article>
   );

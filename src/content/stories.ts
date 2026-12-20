@@ -6,7 +6,7 @@ type Cue = { start: number; end: number; lead: string; accent: string };
 type Story = {
   label: string;
   intro: string;
-  marquee: string;
+  marquee: string[];
   alt: string;
   chapters: [Chapter, Chapter, Chapter, Chapter];
   film: Cue[];
@@ -17,7 +17,7 @@ export const stories = {
   criptenv: {
     label: 'Open source / MIT',
     intro: 'A CLI for sharing secrets across teams without giving the server the keys.',
-    marquee: 'init ✳ login ✳ set ✳ pull ✳ run',
+    marquee: ['init', 'login', 'set', 'pull', 'run'],
     alt: 'CriptEnv on desktop and mobile beside the 3D model',
     chapters: [
       {
@@ -50,7 +50,7 @@ export const stories = {
   ateliesys: {
     label: 'Studio software',
     intro: 'A booking calendar for beauty studios that take appointments on WhatsApp.',
-    marquee: 'choose ✳ book ✳ confirm ✳ pay',
+    marquee: ['choose', 'book', 'confirm', 'pay'],
     alt: 'AtelieSys on a monitor and phone beside a leather planner and a brass service bell.',
     chapters: [
       {
@@ -83,7 +83,7 @@ export const stories = {
   'ana-julia-nail-design': {
     label: 'Nail design / Website',
     intro: 'A portrait of Ana Julia’s craft, from the first layer of gel to the final shine.',
-    marquee: 'shape ✳ color ✳ cure ✳ shine',
+    marquee: ['shape', 'color', 'cure', 'shine'],
     alt: 'Gel nails take shape on a cream tray, gain color, cure under an LED lamp and receive tiny decorations.',
     chapters: [
       {
@@ -117,7 +117,7 @@ export const stories = {
   'lene-studio-beauty': {
     label: 'Hair salon / Website',
     intro: 'A salon gallery that puts a WhatsApp booking within reach of every haircut.',
-    marquee: 'browse ✳ compare ✳ chat ✳ visit',
+    marquee: ['browse', 'compare', 'chat', 'visit'],
     alt: 'A hair dryer and scissors flank the salon gallery on a phone and a monitor.',
     chapters: [
       {
@@ -150,7 +150,7 @@ export const stories = {
   atrio: {
     label: 'Real estate / Product site',
     intro: 'A guided tour of how Sofia turns a WhatsApp inquiry into a property viewing.',
-    marquee: 'message ✳ match ✳ visit ✳ keys',
+    marquee: ['message', 'match', 'visit', 'keys'],
     alt: 'Chat bubbles give way to a floor plan, a calendar and a set of keys beside a model home.',
     chapters: [
       {
@@ -184,7 +184,7 @@ export const stories = {
   autogiro: {
     label: 'Dealer software',
     intro: 'A mobile storefront for small dealers to list cars and follow up with buyers.',
-    marquee: 'photos ✳ price ✳ list ✳ sell',
+    marquee: ['photos', 'price', 'list', 'sell'],
     alt: 'A silver car rotates beside AutoGiro’s mobile listing page and a car key.',
     chapters: [
       {
@@ -217,7 +217,7 @@ export const stories = {
   nexa: {
     label: 'Company website',
     intro: 'A bilingual site for the software company my brother and I run together.',
-    marquee: 'talk ✳ plan ✳ build ✳ support',
+    marquee: ['talk', 'plan', 'build', 'support'],
     alt: 'Connected blue nodes and a robotic arm frame the Nexa website on desktop and mobile.',
     chapters: [
       {
@@ -250,7 +250,7 @@ export const stories = {
   range77: {
     label: 'AI coach / Prototype',
     intro: 'A VALORANT coaching prototype that calculates match stats before the AI sees them.',
-    marquee: 'match ✳ metrics ✳ rating ✳ coach',
+    marquee: ['match', 'metrics', 'rating', 'coach'],
     alt: 'A gaming headset and mouse sit beside the RANGE77 match report on desktop and mobile.',
     chapters: [
       {

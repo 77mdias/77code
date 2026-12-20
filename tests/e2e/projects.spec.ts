@@ -182,6 +182,35 @@ test('celular: o leque cabe na largura e o toque abre a ficha', async ({ page })
   expect(await file(page).evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
 });
 
+test('celular: a faixa e a navegação da ficha usam ícones gráficos', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await waitLoader(page);
+  await scrollThrough(page, '#projects', 0.5);
+  await folds(page).nth(1).locator('button').click();
+
+  const dialog = file(page);
+  await expect(dialog.locator('h2')).toHaveText('ATELIESYS');
+  const pause = dialog.getByRole('button', { name: 'Pause marquee' });
+  const track = pause.locator('..').locator('[aria-hidden="true"]').first();
+  await expect(track.locator('svg[aria-hidden="true"]')).toHaveCount(stories.ateliesys.marquee.length * 2);
+  await expect(track).toContainText('book');
+  await expect(dialog).not.toContainText(/[✳↗▶]/);
+  await pause.click();
+  await expect(track).toHaveCSS('animation-play-state', 'paused');
+  const play = dialog.getByRole('button', { name: 'Play marquee' });
+  await expect(play.locator('svg[aria-hidden="true"]')).toBeVisible();
+  await play.click();
+  await expect(track).toHaveCSS('animation-play-state', 'running');
+
+  const link = dialog.getByRole('link', { name: 'View the site' });
+  await expect(link.locator('svg[aria-hidden="true"]')).toBeVisible();
+  const next = dialog.getByRole('button', { name: 'Next project ANA JULIA NAIL DESIGN' });
+  await expect(next.locator('svg[aria-hidden="true"]')).toBeVisible();
+  await next.click();
+  await expect(dialog.locator('h2')).toHaveText('ANA JULIA NAIL DESIGN');
+});
+
 test('CriptEnv sincroniza as frases com os dois filmes nos dois sentidos', async ({ page }) => {
   await page.goto('/');
   await waitLoader(page);

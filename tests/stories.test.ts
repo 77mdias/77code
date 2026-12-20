@@ -9,7 +9,8 @@ test('cada projeto tem uma narrativa própria, com quatro capítulos completos',
   assert.equal(new Set(Object.values(stories).map(s => s.intro)).size, CASES.length);
   for (const { slug } of CASES) {
     const story = stories[slug];
-    assert.ok(story.intro.trim() && story.marquee.trim() && story.alt.trim(), slug);
+    assert.ok(story.intro.trim() && story.alt.trim(), slug);
+    assert.ok(story.marquee.length > 0 && story.marquee.every(word => word.trim()), slug);
     assert.equal(story.chapters.length, 4, slug);
     for (const chapter of story.chapters) {
       assert.equal(chapter.lines.length, 2, slug);
