@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { JP } from '../content/jp.ts';
 import { ROLE_LINES } from '../content/profile.ts';
-import { Sfx } from '../ui/Sfx.tsx';
 import { Steam } from '../ui/Steam.tsx';
 import { BG_MOBILE, BG_MOBILE_QUERY, BG_SIZES, BG_SRC, BG_SRCSET, FRAME_COUNT, frameForProgress, frameUrl, loadImage, nearestLoaded } from '../lib/frames.ts';
 import { registerGsap, useReducedMotion } from '../lib/motion.ts';
@@ -105,7 +103,6 @@ export function Opening({ ready, onFrames }: { ready: boolean; onFrames: (settle
         <div className={styles.lamp} />
         {!reduced && <DustCanvas className={styles.dust} />}
         <Steam className={styles.steam} />
-        <Sfx entry={JP.rain} className={styles.rainSfx} />
       </div>
       <div className={styles.cloud} />
       <div ref={me} className={styles.layer}>
@@ -121,10 +118,10 @@ export function Opening({ ready, onFrames }: { ready: boolean; onFrames: (settle
       <div ref={fg} className={styles.layer}>
         <div className={styles.titleBlock}>
           <h1 className={styles.title}>DIAS77</h1>
-          <p className={styles.role}>
-            {ROLE_LINES.map((line, i) => <span key={line}>{i > 0 && ' '}{line}</span>)}
-          </p>
         </div>
+        <p className={styles.role}>
+          {ROLE_LINES.map((line, i) => <span key={line}>{i > 0 && ' '}{line}</span>)}
+        </p>
       </div>
       <div className={styles.frame} />
     </section>

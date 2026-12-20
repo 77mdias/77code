@@ -161,10 +161,10 @@ test('menos movimento', async ({ page }) => {
   await expect(page.locator('canvas')).toHaveCount(0);
 });
 
-test('japonês acessível', async ({ page }) => {
+test('abertura sem textos em japonês', async ({ page }) => {
   await page.goto('/');
   await waitLoader(page);
-  await expect(page.locator('#opening span', { hasText: JP.rain.text })).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('#opening')).not.toContainText(JP.rain.text);
   await expect(page.locator('#opening')).not.toContainText(JP.caseFile.text);
 });
 
@@ -177,7 +177,7 @@ for (const width of [360, 1440]) {
     await expect(opening).not.toContainText(/case file|episode|full cycle/i);
     await expect(opening).toContainText('Creative developer');
     await expect(opening).toContainText('Forward Deployed Engineer & AI Engineer');
-    const role = opening.locator('h1 + p');
+    const role = page.locator('#opening p');
     await expect(role).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(role.locator('span').last()).toHaveCSS('opacity', '1');
     await expect(role).toBeInViewport({ ratio: 1 });

@@ -1,4 +1,4 @@
-export const ROLE_LINES = ['Creative developer ·', 'Forward Deployed Engineer', '& AI Engineer'] as const;
+export const ROLE_LINES = ['Creative developer', 'Forward Deployed Engineer', '& AI Engineer'] as const;
 
 export const PROFILE: {
   name: 'DIAS77';
@@ -8,7 +8,7 @@ export const PROFILE: {
   portrait: { src: '/static/hero/image-4.webp'; alt: string };
 } = {
   name: 'DIAS77',
-  role: ROLE_LINES.join(' '),
+  role: ROLE_LINES[0] + ' · ' + ROLE_LINES.slice(1).join(' '),
   about: [
     "I'm Jean, 21, a developer from Presidente Prudente studying at UNOESTE.",
     'Before code, I worked behind a retail sales counter, where I learned to listen to what people actually need.',
