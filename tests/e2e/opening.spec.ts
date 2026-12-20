@@ -161,9 +161,13 @@ test('menos movimento', async ({ page }) => {
   await expect(page.locator('canvas')).toHaveCount(0);
 });
 
-test('abertura sem textos em japonês', async ({ page }) => {
+test('abertura com a frase vertical em japonês', async ({ page }) => {
   await page.goto('/');
   await waitLoader(page);
+  const phrase = page.locator('#opening [lang=ja]');
+  await expect(phrase).toHaveText('繁栄の日々');
+  await expect(phrase).toHaveCSS('writing-mode', 'vertical-rl');
+  await expect(phrase).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#opening')).not.toContainText(JP.rain.text);
   await expect(page.locator('#opening')).not.toContainText(JP.caseFile.text);
 });

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { JP } from '../content/jp.ts';
 import { ROLE_LINES } from '../content/profile.ts';
+import { Sfx } from '../ui/Sfx.tsx';
 import { Steam } from '../ui/Steam.tsx';
 import { BG_MOBILE, BG_MOBILE_QUERY, BG_SIZES, BG_SRC, BG_SRCSET, FRAME_COUNT, frameForProgress, frameUrl, loadImage, nearestLoaded } from '../lib/frames.ts';
 import { registerGsap, useReducedMotion } from '../lib/motion.ts';
@@ -123,6 +125,7 @@ export function Opening({ ready, onFrames }: { ready: boolean; onFrames: (settle
           {ROLE_LINES.map((line, i) => <span key={line}>{i > 0 && ' '}{line}</span>)}
         </p>
       </div>
+      <Sfx entry={JP.prosperity} className={styles.prosperity} />
       <div className={styles.frame} />
     </section>
   );

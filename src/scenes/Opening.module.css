@@ -119,6 +119,19 @@
   margin-bottom: 0.38em;
 }
 
+.opening .prosperity {
+  position: absolute;
+  top: 9%;
+  right: 6%;
+  writing-mode: vertical-rl;
+  color: var(--paper);
+  font-size: clamp(18px, min(2vw, 4svh), 34px);
+  letter-spacing: 0.24em;
+  -webkit-text-stroke: 0.1em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
 /* Moldura da página: respiro de papel e traço de nanquim (DESIGN.md §5). */
 .frame {
   position: absolute;
@@ -133,6 +146,7 @@
   :global(#shell .block), .titleBlock { top: 7%; left: 6%; }
   :global(#shell .title), .title { font-size: min(40vw, 21svh); }
   :global(#shell .caption), .role { left: 7%; bottom: 10%; font-size: min(7.4vw, 5.2svh); }
+  .opening .prosperity { top: 7%; font-size: clamp(16px, 5vw, 22px); }
   .frame { border-width: 6px; }
 }
 
