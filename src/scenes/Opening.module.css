@@ -75,31 +75,41 @@
   transform-origin: 50% 100%;
 }
 
-.titleBlock {
+:global(#shell .block), .titleBlock {
   position: absolute;
   top: 9%;
   left: 7%;
   display: grid;
   justify-items: start;
-  gap: 10px;
+  gap: clamp(10px, 1vw, 18px);
 }
 
 /* DESIGN.md §3: letra papel, contorno de tinta e sombra chapada, nunca borrada */
-.title {
-  font: 700 var(--t-hero) / 0.8 var(--f-title);
+:global(#shell .title), .title {
+  font: 700 min(1.15 * var(--t-hero), 39svh) / 0.8 var(--f-title);
   color: var(--paper);
   -webkit-text-stroke: 2px var(--ink);
   paint-order: stroke fill;
   text-shadow: 5px 5px 0 var(--ink);
 }
 
-.opening .rainSfx,
-.opening .vertical {
+:global(#shell .caption), .role {
+  max-width: min(19em, 44vw);
+  padding: 0.35em 0.65em;
+  border: 2px solid var(--ink);
+  border-left: 0.32em solid var(--red);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  font: 800 clamp(18px, 1.5vw, 28px) / 1.1 var(--f-section);
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+.opening .rainSfx {
   position: absolute;
   color: var(--paper);
   paint-order: stroke fill;
-}
-.opening .rainSfx {
   left: 40%;
   top: 34%;
   font-size: clamp(16px, 3.4vw, 40px);
@@ -107,15 +117,6 @@
   rotate: -8deg;
   opacity: 0.95;
 }
-.opening .vertical {
-  top: 9%;
-  right: 6%;
-  writing-mode: vertical-rl;
-  font-size: clamp(12px, 1.7vw, 16px);
-  letter-spacing: 0.3em;
-  -webkit-text-stroke: 1px var(--ink);
-}
-
 /* Moldura da página: respiro de papel e traço de nanquim (DESIGN.md §5). */
 .frame {
   position: absolute;
@@ -127,7 +128,9 @@
 
 @media (max-width: 767px) {
   .jean { --h: 62svh; left: 50%; }
-  .titleBlock { top: 7%; left: 6%; }
+  :global(#shell .block), .titleBlock { top: 7%; left: 6%; }
+  :global(#shell .title), .title { font-size: min(40vw, 21svh); }
+  :global(#shell .caption), .role { max-width: min(19em, 88vw); font-size: clamp(16px, 4.6vw, 22px); }
   .frame { border-width: 6px; }
 }
 

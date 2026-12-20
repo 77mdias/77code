@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DIAS77</title>
-  <meta name="description" content="Portfolio of DIAS77, an AI Engineer and Full Cycle developer.">
-  <meta property="og:title" content="DIAS77"> <meta property="og:description" content="AI Engineer & Full Cycle Developer."> <meta property="og:image" content="https://77code.com.br/og.jpg"> <meta property="og:url" content="https://77code.com.br">
+  <meta name="description" content="Portfolio of DIAS77, a Forward Deployed Engineer &amp; AI Engineer.">
+  <meta property="og:title" content="DIAS77"> <meta property="og:description" content="Forward Deployed Engineer &amp; AI Engineer."> <meta property="og:image" content="https://77code.com.br/og.jpg"> <meta property="og:url" content="https://77code.com.br">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -17,18 +17,14 @@
   <link rel="preload" as="image" fetchpriority="high" href="/static/frames2/Image1.webp" media="(min-width: 768px)">
   <style>
     /* Casca estática: a abertura (fundo, quadro 1, título) pintada antes do JS; o App tira quando o React desenha a mesma cena.
-       Mesma geometria de Opening.module.css (.stage, .jean, .titleBlock, .frame) e de RedLabel/Caption; os tokens vêm do CSS do bundle. */
+       Mesma geometria de Opening.module.css (.stage, .jean, .titleBlock, .frame) com a tipografia compartilhada; os tokens vêm do CSS do bundle. */
     #shell { position: fixed; inset: 0 0 auto; height: 100lvh; overflow: hidden; background: var(--ink); } /* 100lvh: a mesma altura da cena (--scene-h) */
     #shell picture { display: contents; }
     #shell .stage { --w: max(calc(100% + 48px), calc((100lvh + 48px) * 2752 / 1536)); position: absolute; top: 50%; left: 50%; width: var(--w); aspect-ratio: 2752 / 1536; margin: calc(var(--w) * 1536 / 2752 / -2) 0 0 calc(var(--w) / -2); }
     #shell .bg { display: block; width: 100%; height: 100%; }
     #shell .jean { --h: 100svh; position: absolute; bottom: 0; left: 77%; height: var(--h); width: calc(var(--h) * 16 / 9); margin-left: calc(var(--h) * 16 / 9 * -0.526); }
-    #shell .block { position: absolute; top: 9%; left: 7%; display: grid; justify-items: start; gap: 10px; }
-    #shell .label { padding: 4px 8px; background: var(--red); color: var(--paper); font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
-    #shell .title { font: 700 var(--t-hero) / 0.8 var(--f-title); color: var(--paper); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 5px 5px 0 var(--ink); }
-    #shell .caption { padding: 4px 10px; border: 2px solid var(--ink); background: var(--paper); font: 400 14px / 1.4 var(--f-body); }
     #shell .frame { position: absolute; inset: 0; border: 10px solid var(--paper); box-shadow: inset 0 0 0 3px var(--ink); }
-    @media (max-width: 767px) { #shell .jean { --h: 62svh; left: 50%; } #shell .block { top: 7%; left: 6%; } #shell .frame { border-width: 6px; } }
+    @media (max-width: 767px) { #shell .jean { --h: 62svh; left: 50%; } #shell .frame { border-width: 6px; } }
   </style>
 </head>
 <body>
@@ -44,15 +40,14 @@
       <img class="jean" src="/static/frames2/Image1.webp" alt="" fetchpriority="high">
     </picture>
     <div class="block">
-      <p class="label">CASE FILE 77 · EPISODE 01</p>
       <p class="title">DIAS77</p>
-      <p class="caption">Creative developer · Full cycle &amp; AI</p>
+      <p class="caption">Creative developer · Forward Deployed Engineer &amp; AI Engineer</p>
     </div>
     <div class="frame"></div>
   </div>
   <div id="root"></div>
   <noscript>
-    <p>DIAS77 · Creative developer, full cycle and AI.</p>
+    <p>DIAS77 · Creative developer · Forward Deployed Engineer &amp; AI Engineer.</p>
     <p><a href="mailto:jean.77mdiasdev@gmail.com">jean.77mdiasdev@gmail.com</a> · <a href="https://github.com/77mdias">github.com/77mdias</a></p>
   </noscript>
   <script type="module" src="/src/main.tsx"></script>

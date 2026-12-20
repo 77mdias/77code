@@ -5,8 +5,6 @@ import { useGSAP } from '@gsap/react';
 import { JP } from '../content/jp.ts';
 import { PROFILE } from '../content/profile.ts';
 import { Sfx } from '../ui/Sfx.tsx';
-import { RedLabel } from '../ui/RedLabel.tsx';
-import { Caption } from '../ui/Caption.tsx';
 import { Steam } from '../ui/Steam.tsx';
 import { BG_MOBILE, BG_MOBILE_QUERY, BG_SIZES, BG_SRC, BG_SRCSET, FRAME_COUNT, frameForProgress, frameUrl, loadImage, nearestLoaded } from '../lib/frames.ts';
 import { registerGsap, useReducedMotion } from '../lib/motion.ts';
@@ -117,11 +115,9 @@ export function Opening({ ready, onFrames }: { ready: boolean; onFrames: (settle
       </div>
       <div ref={fg} className={styles.layer}>
         <div className={styles.titleBlock}>
-          <RedLabel>CASE FILE 77 · EPISODE 01</RedLabel>
           <h1 className={styles.title}>DIAS77</h1>
-          <Caption>{PROFILE.role}</Caption>
+          <p className={styles.role}>{PROFILE.role}</p>
         </div>
-        <Sfx entry={JP.caseFile} className={styles.vertical} />
       </div>
       <div className={styles.frame} />
     </section>

@@ -11,8 +11,6 @@
   letter-spacing: 0.08em;
   pointer-events: none;
 }
-/* Carimbo pequeno batendo na ponta da etiqueta; fora do fluxo para a etiqueta não crescer. */
-.stamp { position: absolute; left: 100%; top: 50%; translate: -12px -50%; scale: 0.45; transform-origin: 0 50%; }
 
 @media (max-width: 767px) {
   .tag { left: 14px; bottom: 14px; }
