@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { JP } from '../content/jp.ts';
-import { PROFILE } from '../content/profile.ts';
+import { ROLE_LINES } from '../content/profile.ts';
 import { Sfx } from '../ui/Sfx.tsx';
 import { Steam } from '../ui/Steam.tsx';
 import { BG_MOBILE, BG_MOBILE_QUERY, BG_SIZES, BG_SRC, BG_SRCSET, FRAME_COUNT, frameForProgress, frameUrl, loadImage, nearestLoaded } from '../lib/frames.ts';
@@ -55,6 +55,11 @@ export function Opening({ ready, onFrames }: { ready: boolean; onFrames: (settle
 
   useGSAP(() => {
     if (reduced) return;
+    // A entrada atua só nos textos, sem disputar a camada de parallax.
+    gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'transform,opacity' } })
+      .from('h1', { y: 24, opacity: 0.25, duration: 0.7 })
+      .from(`.${styles.role} > span`, { x: -24, opacity: 0, duration: 0.55, stagger: 0.095 }, 0.16);
+
     const layers = { stage: stage.current!, me: me.current!, fg: fg.current! };
     const fine = matchMedia('(pointer: fine)').matches;
 
@@ -116,7 +121,9 @@ export function Opening({ ready, onFrames }: { ready: boolean; onFrames: (settle
       <div ref={fg} className={styles.layer}>
         <div className={styles.titleBlock}>
           <h1 className={styles.title}>DIAS77</h1>
-          <p className={styles.role}>{PROFILE.role}</p>
+          <p className={styles.role}>
+            {ROLE_LINES.map((line, i) => <span key={line}>{i > 0 && ' '}{line}</span>)}
+          </p>
         </div>
       </div>
       <div className={styles.frame} />

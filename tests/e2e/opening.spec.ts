@@ -57,6 +57,7 @@ test('a casca estática desenha a abertura no mesmo lugar que o React', async ({
   release();
   await waitLoader(page);
   await expect(page.locator('#shell')).toHaveCount(0);
+  await expect(page.locator('h1')).toHaveCSS('transform', 'none');
   const react = await boxes(['#opening picture img', '[data-testid="jean-frame"]', 'h1']);
   // Até 1% da largura: o quadro do React respira (scale 0.994).
   react.forEach((b, i) => b.forEach((v, j) => expect(Math.abs(v - shell[i][j])).toBeLessThanOrEqual(Math.max(2, b[2] * 0.01))));
@@ -176,6 +177,9 @@ for (const width of [360, 1440]) {
     await expect(opening).not.toContainText(/case file|episode|full cycle/i);
     await expect(opening).toContainText('Creative developer');
     await expect(opening).toContainText('Forward Deployed Engineer & AI Engineer');
-    await expect(opening.getByText('Creative developer', { exact: false })).toBeInViewport({ ratio: 1 });
+    const role = opening.locator('h1 + p');
+    await expect(role).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(role.locator('span').last()).toHaveCSS('opacity', '1');
+    await expect(role).toBeInViewport({ ratio: 1 });
   });
 }

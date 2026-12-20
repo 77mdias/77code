@@ -94,16 +94,17 @@
 }
 
 :global(#shell .caption), .role {
-  max-width: min(19em, 44vw);
-  padding: 0.35em 0.65em;
-  border: 2px solid var(--ink);
-  border-left: 0.32em solid var(--red);
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  font: 800 clamp(18px, 1.5vw, 28px) / 1.1 var(--f-section);
-  letter-spacing: -0.02em;
-  text-wrap: pretty;
+  max-width: 44vw;
+  color: var(--paper);
+  font: 800 clamp(22px, 3vw, 52px) / 1.08 var(--f-section);
+  letter-spacing: -0.025em;
+  -webkit-text-stroke: clamp(3px, 0.12em, 6px) var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0.07em 0.08em 0 var(--ink);
+}
+
+:global(#shell .caption > span), .role > span {
+  display: block;
 }
 
 .opening .rainSfx {
@@ -130,7 +131,7 @@
   .jean { --h: 62svh; left: 50%; }
   :global(#shell .block), .titleBlock { top: 7%; left: 6%; }
   :global(#shell .title), .title { font-size: min(40vw, 21svh); }
-  :global(#shell .caption), .role { max-width: min(19em, 88vw); font-size: clamp(16px, 4.6vw, 22px); }
+  :global(#shell .caption), .role { max-width: 88vw; font-size: min(6.1vw, 4.2svh, 36px); }
   .frame { border-width: 6px; }
 }
 
