@@ -14,7 +14,7 @@ React 19 + TypeScript + Vite 8, identidade "Case File 77". Publicado na Cloudfla
 | Tudo | `pnpm check` |
 | Como na Cloudflare (local, porta 8778) | `pnpm cf:dev` (build + `wrangler dev`; aplica `public/_headers`) |
 | Publicar | `pnpm run deploy` |
-| Imagens derivadas | `python3 -I scripts/make-images.py` (fundo da abertura, quadros em 960px, `public/og.jpg`) |
+| Imagens derivadas | `python3 -I scripts/make-images.py` (fundo da abertura, quadros em 960px, ícones e `public/og.jpg`; a logo vem de `design/logo/77code.svg`) |
 | Prévia de link dos projetos sem og:image | `python3 -I scripts/make-og.py` (Lene, AutoGiro, RANGE77 → `public/static/projects/<slug>/og.webp`) |
 | Capturas dos projetos | `node scripts/capture-projects.mjs [slug...] [--shots \| --pages]` (prints e filme de rolagem dos sites no ar → `design/capturas/projetos/`, fora do git; usa o Google Chrome) |
 | Mergulho da ficha | `blender -b --python scripts/make-reels.py -- <slug> --dive [--still]` (câmera da mesa noir até a tela → `public/static/projects/<slug>/dive-w|dive-t/`) |
