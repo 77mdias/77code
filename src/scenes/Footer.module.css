@@ -75,7 +75,9 @@
   cursor: pointer;
 }
 .rewind:hover { box-shadow: 4px 4px 0 var(--red); }
-.copy { color: var(--soft); }
+.copy { display: flex; align-items: center; gap: 12px; color: var(--soft); }
+/* Logo 77 em papel, do mesmo SVG dos ícones; decorativa, o nome vem logo ao lado. */
+.copy::before { content: ''; width: 32px; aspect-ratio: 1; background: var(--paper); mask: url('../../design/logo/77code.svg') center / contain no-repeat; }
 
 @media (min-width: 768px) {
   .footer { padding: 72px 48px 40px; gap: 40px; }

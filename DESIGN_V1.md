@@ -83,6 +83,7 @@ Sistema visual do portfólio 77code.com.br. Vale para todo código, imagem e tex
 
 ## 5. Elementos
 
+- **Logo 77** (2026-12-22). `design/logo/77code.svg`: dois 7 em diagonal entre colchetes angulares. Sempre inteira e numa cor só, `--ink` sobre claro ou `--paper` sobre escuro. Aparece no favicon, no ícone da Apple, na prévia de link (ao lado de DIAS77) e no rodapé (32px, antes do ©).
 - **Especialidades**. Três painéis com título em Humane e linhas de tecnologias em Familjen. Coral, lavanda e creme, com texto escuro.
 - **Perfil**. “About me”, retrato, nome e apresentação. Os painéis descem em escada no desktop e se alternam nas bordas no celular.
 - **Hélice de telas**. Uma dupla de capturas por projeto. A última chega ao centro quando o título Projects começa a aparecer.

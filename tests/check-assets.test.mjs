@@ -50,7 +50,7 @@ test('a chave do Web3Forms do autor original não está no código', () => {
   assert.ok(!readFileSync('src/content/contact.ts', 'utf8').includes('32ed7635-a0ab-4135-b458-17153735f046'));
 });
 
-test('ícones com o logo 77 (C7) no site e na 404', () => {
+test('ícones com a logo 77 no site e na 404', () => {
   for (const page of ['index.html', 'public/404.html']) {
     const html = readFileSync(page, 'utf8');
     assert.match(html, /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml">/, page);
@@ -62,6 +62,8 @@ test('ícones com o logo 77 (C7) no site e na 404', () => {
   assert.ok(!existsSync('public/static/logo.webp'));
   const svg = readFileSync('public/favicon.svg', 'utf8');
   assert.match(svg, /prefers-color-scheme: ?dark/);
+  const shapes = (s) => s.match(/points="[^"]+"/g);
+  assert.deepEqual(shapes(svg), shapes(readFileSync('design/logo/77code.svg', 'utf8')), 'favicon.svg fora de sincronia: rode scripts/make-images.py');
 });
 
 test('toda fonte de public/fonts está em design/CREDITS.md', () => {

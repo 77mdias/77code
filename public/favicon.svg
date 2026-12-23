@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><style>.g{stroke:#07090D}@media (prefers-color-scheme: dark){.g{stroke:#ECE9E0}}</style><mask id="m"><rect width="64" height="64" fill="#fff"/><path d="M5 9 H32 L16.8 55" fill="none" stroke="#000" stroke-width="14" stroke-linejoin="miter"/></mask><path d="M13 21 H59 L47.1 57" fill="none" class="g" stroke-width="8" stroke-linejoin="miter" mask="url(#m)"/><path d="M5 9 H32 L16.8 55" fill="none" class="g" stroke-width="8" stroke-linejoin="miter"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 0 1003 1003"><style>svg{fill:#0d0d0d}@media (prefers-color-scheme: dark){svg{fill:#f3f0e8}}</style>
+  <polygon points="0,138 102,0 203,0 102,138 203,276 102,276"/>
+  <polygon points="258,0 671,0 671,105 262,702.5 77,702.5 463,138 160,138"/>
+  <polygon points="569.5,335 922,335 922,407.5 514,1003 329,1003 692,473 474.5,473"/>
+  <polygon points="797,728 898.5,728 1000,865.5 898.5,1003 568.5,1003 663.5,865.5 839,865.5 800.5,920 857,920 899,865.5"/>
+</svg>
