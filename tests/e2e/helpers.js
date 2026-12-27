@@ -3,15 +3,15 @@ export async function waitLoader(page) {
   await page.waitForSelector('html[data-loaded="true"]', { state: 'attached', timeout: 30_000 });
 }
 
-// O ScrollTrigger embrulha cada elemento preso num .pin-spacer.
+// Cada cena presa fica num trilho .pin (src/ui/Pin.tsx).
 export const isPinned = (page, selector) =>
-  page.locator(selector).evaluate((el) => !!el.parentElement?.classList.contains('pin-spacer'));
+  page.locator(selector).evaluate((el) => !!el.parentElement?.classList.contains('pin'));
 
 // Rola até `fraction` (0..1) do trecho preso da cena e espera dois quadros desenharem.
 export async function scrollThrough(page, selector, fraction) {
   await page.locator(selector).evaluate((el, [f, sel]) => {
     const spacer = el.parentElement;
-    if (!spacer?.classList.contains('pin-spacer')) throw new Error(`scrollThrough: ${sel} não está preso (pai sem .pin-spacer)`);
+    if (!spacer?.classList.contains('pin')) throw new Error(`scrollThrough: ${sel} não está preso (pai sem .pin)`);
     const top = spacer.getBoundingClientRect().top + scrollY;
     scrollTo(0, top + f * (spacer.offsetHeight - el.offsetHeight));
   }, [fraction, selector]);

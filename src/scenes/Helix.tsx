@@ -3,7 +3,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { CASES } from '../content/cases.ts';
-import { registerGsap, useReducedMotion } from '../lib/motion.ts';
+import { pinned, registerGsap, useReducedMotion } from '../lib/motion.ts';
+import { Pin } from '../ui/Pin.tsx';
 import styles from './Helix.module.css';
 
 registerGsap();
@@ -25,7 +26,7 @@ const FROM = 1.75;
 const H = 1.6; // --h em alturas de tela
 const TO = -H * yOf(groups - 1);
 // Mantém a velocidade do giro original e corta o trecho sem telas no fim.
-const TRAVEL = Math.round((FROM - TO) * 680 / 3.7);
+const TRAVEL = (FROM - TO) * 6.8 / 3.7; // em telas
 const TEXT_OUT = 0.45;
 // O giro acompanha a subida: cada dupla fica de frente quando passa pelo meio da cena.
 const pAt = (g: number) => (FROM + H * yOf(g)) / (FROM - TO);
@@ -33,7 +34,6 @@ const spinAt = (p: number) => ((p - pAt(0)) / (pAt(groups - 1) - pAt(0))) * STEP
 
 export function Helix() {
   const reduced = useReducedMotion();
-  const built = useRef(false);
   const root = useRef<HTMLElement>(null);
 
   useGSAP(() => {
@@ -56,11 +56,8 @@ export function Helix() {
       });
     };
     draw(0);
-    // Recriada depois de outros pins (menos movimento desligado): volta para a ordem do documento.
-    if (built.current) ScrollTrigger.sort();
-    built.current = true;
     ScrollTrigger.create({
-      trigger: el, start: 'top top', end: `+=${TRAVEL}%`, pin: true, scrub: true,
+      ...pinned(el),
       onUpdate: (s) => draw(s.progress), onRefresh: (s) => draw(s.progress),
     });
   }, { dependencies: [reduced], scope: root, revertOnUpdate: true });
@@ -69,19 +66,21 @@ export function Helix() {
   if (reduced) return null;
 
   return (
-    <section ref={root} id="screens" className={styles.helix} aria-label="Project screens">
-      <div className={styles.intro}>
-        <p className={styles.big}>The work,<br />on screen.</p>
-      </div>
-      <div className={styles.stage} aria-hidden="true">
-        <div className={styles.spiral}>
-          {SCREENS.map((s, i) => (
-            <img key={s.key} className={`${styles.screen} ${s.tall ? styles.tall : ''}`} src={s.src} alt="" loading="lazy"
-              width={s.tall ? 684 : 1440} height={s.tall ? 1480 : 900}
-              style={{ '--a': `${angleOf(i)}deg`, '--y': yOf(s.g) } as CSSProperties} />
-          ))}
+    <Pin screens={TRAVEL}>
+      <section ref={root} id="screens" className={styles.helix} aria-label="Project screens">
+        <div className={styles.intro}>
+          <p className={styles.big}>The work,<br />on screen.</p>
         </div>
-      </div>
-    </section>
+        <div className={styles.stage} aria-hidden="true">
+          <div className={styles.spiral}>
+            {SCREENS.map((s, i) => (
+              <img key={s.key} className={`${styles.screen} ${s.tall ? styles.tall : ''}`} src={s.src} alt="" loading="lazy"
+                width={s.tall ? 684 : 1440} height={s.tall ? 1480 : 900}
+                style={{ '--a': `${angleOf(i)}deg`, '--y': yOf(s.g) } as CSSProperties} />
+            ))}
+          </div>
+        </div>
+      </section>
+    </Pin>
   );
 }

@@ -39,7 +39,7 @@ export function App() {
     // Cena presa: o topo é o começo da animação (quase vazia); o fim do pin tem a cena inteira.
     // A navegação nativa para o hash ainda pode reposicionar a página no primeiro layout.
     const frame = requestAnimationFrame(() => {
-      const pin = ScrollTrigger.getAll().find((t) => t.pin === el);
+      const pin = ScrollTrigger.getById(id);
       scrollTo(0, pin ? pin.end : el.getBoundingClientRect().top + scrollY);
     });
     return () => cancelAnimationFrame(frame);
@@ -51,7 +51,7 @@ export function App() {
     const project = new URLSearchParams(location.search).get('preview');
     if (project && document.querySelector('[data-project-preview="' + CSS.escape(project) + '"]')) {
       const preview = location.href;
-      const pin = ScrollTrigger.getAll().find(t => t.pin === document.getElementById('projects'));
+      const pin = ScrollTrigger.getById('projects');
       if (pin) scrollTo(0, pin.start + (pin.end - pin.start) * 0.5);
       else document.getElementById('projects')?.scrollIntoView();
       history.replaceState(null, '', '/#projects');

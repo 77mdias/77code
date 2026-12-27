@@ -4,7 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { CASES } from '../content/cases.ts';
 import { MatrixRain } from '../ui/MatrixRain.tsx';
-import { registerGsap, useMedia, useReducedMotion } from '../lib/motion.ts';
+import { Pin } from '../ui/Pin.tsx';
+import { pinned, registerGsap, useMedia, useReducedMotion } from '../lib/motion.ts';
 import { ProjectFile } from './ProjectFile.tsx';
 import styles from './Projects.module.css';
 
@@ -12,6 +13,9 @@ registerGsap();
 
 // Breve pausa com todas as dobras visíveis antes de abrir a primeira.
 const REVEAL = 0.07;
+// Trecho preso, em telas, e a fração dele em que cada dobra está no meio da sua vez.
+const SCREENS = 0.25 + CASES.length * 0.4;
+const middleOf = (i: number) => REVEAL + ((i + 0.5) / CASES.length) * (1 - REVEAL);
 
 // A ficha aberta mora no estado do histórico, sem mexer no endereço: o botão voltar fecha a ficha.
 const CHANGE = 'dias77:project';
@@ -30,9 +34,11 @@ const show = (slug: string, how: 'pushState' | 'replaceState') => {
 export function Projects() {
   const reduced = useReducedMotion();
   const phone = useMedia('(max-width: 767px)');
-  const built = useRef(false);
   const root = useRef<HTMLElement>(null);
+  // Dobra aberta: vale a última ação, seja rolagem, mouse ou foco do teclado. Nada de :hover ou :focus-within no
+  // CSS: no toque os dois ficam presos na dobra tocada, e a rolagem deixava de abrir as outras.
   const [active, setActive] = useState(-1);
+  const scrolled = useRef(-1); // a dobra da rolagem
   const slug = useSyncExternalStore(onProject, currentSlug);
   const at = CASES.findIndex((c) => c.slug === slug);
   const open = CASES[at] ?? null;
@@ -42,14 +48,10 @@ export function Projects() {
     if (reduced) return;
     const el = root.current!;
     const $ = (cls: string) => el.querySelector<HTMLElement>(`.${cls}`)!;
-    // Recriado depois de outros pins (troca de breakpoint): volta para a ordem do documento.
-    if (built.current) ScrollTrigger.sort();
-    built.current = true;
-
     const k = phone ? 0.5 : 1; // no celular o parallax anda metade
-    // A sanfona se revela enquanto a última dupla da hélice sai pela borda superior.
+    // A sanfona se revela enquanto a seção entra, logo atrás da hélice.
     gsap.timeline({
-      scrollTrigger: { trigger: el, start: 'top 82%', end: 'top top', scrub: true },
+      scrollTrigger: { trigger: el.parentElement, start: 'top 82%', end: 'top top', scrub: true },
     })
       .fromTo($(styles.head), { y: 24 * k }, { y: 0, duration: 0.5, ease: 'power2.out' }, 0)
       .fromTo($(styles.folds),
@@ -59,9 +61,12 @@ export function Projects() {
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: el, start: 'top top', end: `+=${25 + CASES.length * 40}%`, pin: true, scrub: true, invalidateOnRefresh: true,
-        onUpdate: (st) => setActive(st.progress < REVEAL ? -1
-          : Math.min(CASES.length - 1, Math.floor(((st.progress - REVEAL) / (1 - REVEAL)) * CASES.length))),
+        ...pinned(el), invalidateOnRefresh: true,
+        onUpdate: (st) => {
+          const i = st.progress < REVEAL ? -1
+            : Math.min(CASES.length - 1, Math.floor(((st.progress - REVEAL) / (1 - REVEAL)) * CASES.length));
+          if (i !== scrolled.current) setActive(scrolled.current = i);
+        },
       },
     })
       .fromTo(`.${styles.shot}`, { xPercent: -4 * k }, { xPercent: 4 * k, duration: 1 }, 0)
@@ -100,35 +105,41 @@ export function Projects() {
 
   return (
     <>
-      <section ref={root} id="projects" className={styles.projects} aria-labelledby="projects-title">
-        <div className={styles.rain}><MatrixRain className={styles.canvas} /></div>
-        <div className={styles.head}>
-          <h2 id="projects-title" className={styles.title}>Projects.</h2>
-          <p className={styles.hint}>Select a project to explore</p>
-        </div>
-        <div className={styles.stage}>
-          <div className={styles.tilt}>
-            <ul className={styles.folds} style={{ '--n': CASES.length } as CSSProperties}>
-              {CASES.map((c, i) => (
-                // Com menos movimento não há rolagem abrindo as dobras: todas já mostram o resumo.
-                <li key={c.slug} className={styles.fold} style={{ '--i': i + 1, '--len': c.name.length } as CSSProperties}
-                  data-testid="project" data-project-preview={import.meta.env.DEV ? c.slug : undefined} data-active={reduced || i === active || undefined}>
-                  <button type="button" className={styles.link} onClick={() => show(c.slug, 'pushState')}>
-                    <img className={styles.shot} src={c.preview} width={1200} height={630} alt="" loading="lazy" />
-                    <span className={styles.num} aria-hidden="true">0{c.number}</span>
-                    <span className={styles.spine} aria-hidden="true">{c.name}</span>
-                    <span className={styles.body}>
-                      <span className={styles.name}>{c.name}</span>
-                      <span className={styles.summary}>{c.theCase}</span>
-                      <span className={styles.cta}>View project <span aria-hidden="true">→</span></span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+      <Pin screens={SCREENS}>
+        <section ref={root} id="projects" className={styles.projects} aria-labelledby="projects-title">
+          <div className={styles.rain}><MatrixRain className={styles.canvas} /></div>
+          <div className={styles.head}>
+            <h2 id="projects-title" className={styles.title}>Projects.</h2>
+            <p className={styles.hint}>Select a project to explore</p>
           </div>
-        </div>
-      </section>
+          <div className={styles.stage}>
+            <div className={styles.tilt}>
+              <ul className={styles.folds} style={{ '--n': CASES.length } as CSSProperties} onPointerLeave={() => setActive(scrolled.current)}>
+                {CASES.map((c, i) => (
+                  // Com menos movimento não há rolagem abrindo as dobras: todas já mostram o resumo.
+                  <li key={c.slug} className={styles.fold} style={{ '--i': i + 1, '--len': c.name.length } as CSSProperties}
+                    data-testid="project" data-project-preview={import.meta.env.DEV ? c.slug : undefined} data-active={i === active || (reduced && active < 0) || undefined}
+                    onPointerMove={(e) => e.pointerType === 'mouse' && setActive(i)}
+                    onFocus={(e) => e.target.matches(':focus-visible') && setActive(i)}>
+                    <button type="button" className={styles.link} onClick={() => show(c.slug, 'pushState')}>
+                      <img className={styles.shot} src={c.preview} width={1200} height={630} alt="" loading="lazy" />
+                      <span className={styles.num} aria-hidden="true">0{c.number}</span>
+                      <span className={styles.spine} aria-hidden="true">{c.name}</span>
+                      <span className={styles.body}>
+                        <span className={styles.name}>{c.name}</span>
+                        <span className={styles.summary}>{c.theCase}</span>
+                        <span className={styles.cta}>View project <span aria-hidden="true">→</span></span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+        {/* No toque, um arrasto rápido passava pela sanfona inteira: a rolagem para em cada projeto (Projects.module.css). */}
+        {!reduced && CASES.map((c, i) => <i key={c.slug} className={styles.stop} style={{ '--at': middleOf(i) } as CSSProperties} />)}
+      </Pin>
       {/* Próximo projeto troca a ficha no mesmo passo do histórico: um voltar fecha tudo. */}
       <ProjectFile data={open} next={next} onNext={() => show(next.slug, 'replaceState')} onClose={() => history.back()} />
     </>

@@ -157,7 +157,7 @@ test('menos movimento', async ({ page }) => {
   await waitLoader(page);
   expect(await frameOf(page)).toBe(40);
   const parent = await page.locator('section#opening').evaluate((el) => el.parentElement!.className);
-  expect(parent).not.toContain('pin-spacer');
+  expect(parent).not.toMatch(/\bpin\b/);
   await expect(page.locator('canvas')).toHaveCount(0);
 });
 

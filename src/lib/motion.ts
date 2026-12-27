@@ -19,24 +19,34 @@ export function registerGsap() {
     width = innerWidth;
     ScrollTrigger.refresh(true); // o recálculo de sempre, com a espera de 200 ms
   });
-  // Um recálculo muda o comprimento dos pins e o ScrollTrigger devolve o mesmo pixel, que passa a cair em
+  // Um recálculo muda o comprimento das cenas presas e o ScrollTrigger devolve o mesmo pixel, que passa a cair em
   // outra cena. Acontece ao girar o aparelho e quando o teclado deixa a janela mais larga que alta: aí a
   // orientação troca e o GSAP recalcula por conta própria, sem passar pelo resize acima. A âncora guarda a
   // cena presa em que a pessoa está (e quanto dela já passou) e a rolagem volta para lá.
-  let anchor: { pin: Element; at: number; past: number } | undefined;
-  const lastPin = (ok: (t: ScrollTrigger) => boolean) =>
-    // Só os pins da página: os da ficha do projeto rolam dentro do <dialog>.
-    ScrollTrigger.getAll().filter((t) => t.pin && t.scroller === window && ok(t)).sort((a, b) => b.start - a.start)[0];
+  let anchor: { id: string; at: number; past: number } | undefined;
   addEventListener('scroll', () => {
-    const st = lastPin((t) => t.start <= scrollY);
-    anchor = st && { pin: st.pin!, at: Math.min(1, (scrollY - st.start) / (st.end - st.start)), past: Math.max(0, scrollY - st.end) };
+    // Só as cenas presas têm id (pinned, abaixo).
+    const st = ScrollTrigger.getAll().filter((t) => t.vars.id && t.start <= scrollY).sort((a, b) => b.start - a.start)[0];
+    anchor = st && { id: st.vars.id!, at: Math.min(1, (scrollY - st.start) / (st.end - st.start)), past: Math.max(0, scrollY - st.end) };
   }, { passive: true });
   ScrollTrigger.addEventListener('refresh', () => {
-    const st = anchor && lastPin((t) => t.pin === anchor!.pin);
+    const st = anchor && ScrollTrigger.getById(anchor.id);
     if (st) scrollTo(0, st.start + (st.end - st.start) * anchor!.at + anchor!.past);
   });
   registered = true;
 }
+
+// O trecho preso de uma cena dentro de <Pin>. Mede o trilho, nunca a seção: presa, ela não está no lugar dela.
+export const pinned = (el: HTMLElement) => ({
+  id: el.id,
+  trigger: el.parentElement!,
+  start: 'top top',
+  end: () => `+=${el.parentElement!.offsetHeight - el.offsetHeight}`,
+  scrub: true,
+  // Passa pela linha do tempo inteira e volta: sem isso, o que entra depois do começo (as letras do perfil) não recebe
+  // o estado inicial e já aparece pronto.
+  onRefresh: ({ animation, progress }: ScrollTrigger) => { animation?.progress(1, true).progress(progress, true); },
+});
 
 // Cena presa com campo de texto, no celular. "Teclado na tela" = a área visível (visualViewport) está
 // bem menor que a maior altura que já teve nesta largura; 150px separa o teclado (250px ou mais) da
@@ -48,10 +58,9 @@ export function registerGsap() {
 // - Quando o teclado fecha, a página volta ao fim do pin, com a cena inteira na tela: o navegador não
 //   desfaz a rolagem que fez para mostrar o campo.
 // Devolve a função que desliga.
-export function followKeyboard(st: ScrollTrigger) {
+export function followKeyboard(st: ScrollTrigger, pin: HTMLElement) {
   const vv = window.visualViewport;
   if (!vv) return () => {};
-  const pin = st.pin as HTMLElement;
   const size = () => [Math.round(vv.width * vv.scale), vv.height * vv.scale]; // vezes a escala: zoom de pinça não conta
   let [width, full] = size();
   let open = false;
