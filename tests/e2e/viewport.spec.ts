@@ -33,6 +33,8 @@ test('toda cena presa cobre a tela inteira mesmo depois de a barra do navegador 
       expect(r.top, `${sel} @${f}`).toBeLessThanOrEqual(0.5);
       // A tela cresce até innerHeight + EXTRA: a cena tem que chegar lá.
       expect(r.bottom, `${sel} @${f}`).toBeGreaterThanOrEqual(744 + EXTRA - 0.5);
+      // E nem um pixel a mais: cena mais alta que a tela corta o próprio fim.
+      expect(r.bottom, `${sel} @${f}`).toBeLessThanOrEqual(744 + EXTRA + 0.5);
     }
   }
 });
@@ -42,6 +44,7 @@ test('com a barra do navegador aberta, o que importa continua à vista', async (
   const lowest = (sel: string, items: string) => page.locator(sel).evaluate((el, q) =>
     Math.max(...[...el.querySelectorAll(q)].map((e) => e.getBoundingClientRect().bottom)), items);
 
+  expect(await lowest('section#opening', 'h1, p')).toBeLessThanOrEqual(744);
   await scrollThrough(page, 'section#projects', 0.6);
   expect(await lowest('section#projects', '[data-testid="project"]')).toBeLessThanOrEqual(744);
   await scrollThrough(page, 'section#profile', 1);
@@ -51,3 +54,18 @@ test('com a barra do navegador aberta, o que importa continua à vista', async (
   await scrollThrough(page, 'section#contact', 1);
   expect(await lowest('section#contact', '#contact-form input, #contact-form textarea, #contact-form button')).toBeLessThanOrEqual(744);
 });
+
+// Tela baixa: a ficha do perfil encolhe para caber, e a folha sobrava estreita, com tiras pretas dos lados.
+for (const [width, height] of [[360, 600], [844, 390]] as const) {
+  test(`a folha do perfil vai de borda a borda (${width}x${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(500); // o recálculo espera 200 ms depois do resize
+    await scrollThrough(page, 'section#profile', 1);
+    const r = await page.locator('section#profile').evaluate((el) => {
+      const b = [...el.querySelectorAll('[aria-hidden="true"]')].map((e) => e.getBoundingClientRect()).sort((a, z) => z.width - a.width)[0];
+      return { left: b.left, right: b.right };
+    });
+    expect(r.left).toBeLessThanOrEqual(0);
+    expect(r.right).toBeGreaterThanOrEqual(width);
+  });
+}

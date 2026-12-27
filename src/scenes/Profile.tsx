@@ -4,7 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { PROFILE } from '../content/profile.ts';
 import { SplitText } from 'gsap/SplitText';
-import { registerGsap, useMedia, useReducedMotion } from '../lib/motion.ts';
+import { pinned, registerGsap, useMedia, useReducedMotion } from '../lib/motion.ts';
+import { Pin } from '../ui/Pin.tsx';
 import styles from './Profile.module.css';
 
 registerGsap();
@@ -25,7 +26,6 @@ export function Profile() {
   const reduced = useReducedMotion();
   const desk = useMedia('(min-width: 1200px)');
   const phone = useMedia('(max-width: 767px)');
-  const built = useRef(false);
   const root = useRef<HTMLElement>(null);
 
   useGSAP(() => {
@@ -41,16 +41,14 @@ export function Profile() {
 
     // Pilha (até 1199px): a cena presa tem que caber na tela; encolhe a ficha se ela passar da altura.
     const onRefresh = () => {
-      if (desk) { file.style.removeProperty('--fit'); return; }
+      el.style.removeProperty('--fit'); // mede sem o ajuste anterior
+      if (desk) return;
       const cs = getComputedStyle(el);
       const room = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      file.style.setProperty('--fit', String(Math.min(1, room / file.offsetHeight)));
+      el.style.setProperty('--fit', String(Math.min(1, room / file.offsetHeight)));
     };
     onRefresh();
     ScrollTrigger.addEventListener('refresh', onRefresh);
-    // Recriado depois de outros pins (troca de breakpoint): volta para a ordem do documento.
-    if (built.current) ScrollTrigger.sort();
-    built.current = true;
 
     const k = phone ? 0.5 : 1; // no celular o parallax anda metade
 
@@ -58,13 +56,13 @@ export function Profile() {
     // escondido por inteiro e só sobe na 2ª metade, quando a folha já está atrás dele: sem isso ele
     // aparecia solto sobre o fundo preto (o moletom é escuro). No desktop a folha também varre a cena;
     // na pilha ela já vem com a seção, que entra rolando.
-    const arrive = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top 90%', end: 'top top', scrub: true } })
+    const arrive = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el.parentElement, start: 'top 90%', end: 'top top', scrub: true } })
       .fromTo(portrait.querySelector('img'), { yPercent: 101 }, { yPercent: 0, ease: 'power3.out', duration: 0.5 }, 0.5);
     if (desk) arrive.fromTo(paper, { clipPath: PAPER.closed }, { clipPath: PAPER.open, ease: 'power2.inOut', duration: 0.6 }, 0);
 
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: el, start: 'top top', end: '+=260%', pin: true, scrub: true, invalidateOnRefresh: true },
+      scrollTrigger: { ...pinned(el), invalidateOnRefresh: true },
     })
       // Rótulo e cargo varrem da esquerda; o título sobe de dentro de um corte.
       .fromTo(label, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: SHOWN, duration: 0.08 }, 0)
@@ -105,48 +103,50 @@ export function Profile() {
   }, { dependencies: [reduced, desk, phone], scope: root, revertOnUpdate: true });
 
   return (
-    <section ref={root} id="profile" className={styles.profile} aria-labelledby="profile-title">
-      <span className={styles.bigNum} aria-hidden="true">77</span>
-      <div className={styles.file}>
-        <div className={styles.paper} aria-hidden="true" />
-        <div className={styles.portrait}>
-          <img src={PROFILE.portrait.src} alt={PROFILE.portrait.alt} width={2752} height={1536} loading="lazy" />
-        </div>
+    <Pin screens={2.6}>
+      <section ref={root} id="profile" className={styles.profile} aria-labelledby="profile-title">
+        <span className={styles.bigNum} aria-hidden="true">77</span>
+        <div className={styles.file}>
+          <div className={styles.paper} aria-hidden="true" />
+          <div className={styles.portrait}>
+            <img src={PROFILE.portrait.src} alt={PROFILE.portrait.alt} width={2752} height={1536} loading="lazy" />
+          </div>
 
-        <div className={styles.head}>
-          <div className={styles.label}>About me</div>
-          <h2 id="profile-title" className={styles.title}>{PROFILE.name}</h2>
-          <div className={styles.role}>{PROFILE.role}</div>
-        </div>
+          <div className={styles.head}>
+            <div className={styles.label}>About me</div>
+            <h2 id="profile-title" className={styles.title}>{PROFILE.name}</h2>
+            <div className={styles.role}>{PROFILE.role}</div>
+          </div>
 
-        {reduced ? (
-          <div className={styles.about}>{PROFILE.about.map((p) => <p key={p}>{p}</p>)}</div>
-        ) : (
-          <>
-            <div className={styles.srOnly}>{PROFILE.about.map((p) => <p key={p}>{p}</p>)}</div>
-            <div className={styles.about} data-typed aria-hidden="true">
-              {PROFILE.about.map((p) => <p key={p}>{[...p].map((c, i) => <span key={i}>{c}</span>)}</p>)}
-            </div>
-          </>
-        )}
+          {reduced ? (
+            <div className={styles.about}>{PROFILE.about.map((p) => <p key={p}>{p}</p>)}</div>
+          ) : (
+            <>
+              <div className={styles.srOnly}>{PROFILE.about.map((p) => <p key={p}>{p}</p>)}</div>
+              <div className={styles.about} data-typed aria-hidden="true">
+                {PROFILE.about.map((p) => <p key={p}>{[...p].map((c, i) => <span key={i}>{c}</span>)}</p>)}
+              </div>
+            </>
+          )}
 
-        <div className={styles.specialties}>
-          {PROFILE.specialties.map((s, n) => (
-            // O degrau (slot) guarda o lugar e faz a saída; o card dentro dele faz a entrada.
-            <div key={s.title} className={styles.slot} style={{ '--i': n } as CSSProperties}>
-              <article data-testid="specialty" className={styles.card}>
-                <span className={styles.index} aria-hidden="true">0{n + 1}</span>
-                <h3>{s.title}</h3>
-                <dl>
-                  {s.items.map((i) => (
-                    <div key={i.label}><dt>{i.label}</dt><dd>{i.text}</dd></div>
-                  ))}
-                </dl>
-              </article>
-            </div>
-          ))}
+          <div className={styles.specialties}>
+            {PROFILE.specialties.map((s, n) => (
+              // O degrau (slot) guarda o lugar e faz a saída; o card dentro dele faz a entrada.
+              <div key={s.title} className={styles.slot} style={{ '--i': n } as CSSProperties}>
+                <article data-testid="specialty" className={styles.card}>
+                  <span className={styles.index} aria-hidden="true">0{n + 1}</span>
+                  <h3>{s.title}</h3>
+                  <dl>
+                    {s.items.map((i) => (
+                      <div key={i.label}><dt>{i.label}</dt><dd>{i.text}</dd></div>
+                    ))}
+                  </dl>
+                </article>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </Pin>
   );
 }

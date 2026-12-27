@@ -9,3 +9,7 @@ body {
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+
+/* Cena presa (src/ui/Pin.tsx). */
+.pin { position: relative; }
+.pin > section { position: sticky; top: 0; }

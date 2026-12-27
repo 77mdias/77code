@@ -145,7 +145,8 @@
   .jean { --h: 62svh; left: 50%; }
   :global(#shell .block), .titleBlock { top: 7%; left: 6%; }
   :global(#shell .title), .title { font-size: min(40vw, 21svh); }
-  :global(#shell .caption), .role { left: 7%; bottom: 10%; font-size: min(7.4vw, 5.2svh); }
+  /* Acima da faixa que a barra do navegador cobre. */
+  :global(#shell .caption), .role { left: 7%; bottom: calc(var(--scene-extra) + 10svh); font-size: min(7.4vw, 5.2svh); }
   .opening .prosperity { top: 7%; font-size: clamp(16px, 5vw, 22px); }
   .frame { border-width: 6px; }
 }

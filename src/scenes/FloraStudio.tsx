@@ -4,7 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { JP } from '../content/jp.ts';
 import { Sfx } from '../ui/Sfx.tsx';
-import { registerGsap, followKeyboard, useMedia, useReducedMotion } from '../lib/motion.ts';
+import { pinned, registerGsap, followKeyboard, useMedia, useReducedMotion } from '../lib/motion.ts';
+import { Pin } from '../ui/Pin.tsx';
 import { EXPRESSIONS, useFloraChat } from '../chat/useFloraChat.ts';
 import styles from './FloraStudio.module.css';
 
@@ -36,9 +37,7 @@ export function FloraStudio() {
   const phone = useMedia('(max-width: 767px)');
   const { messages, expression, pending, send } = useFloraChat();
   const [greeted, setGreeted] = useState(false);
-  const built = useRef(false);
   const root = useRef<HTMLElement>(null);
-  const spacer = useRef<HTMLDivElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
 
@@ -65,16 +64,13 @@ export function FloraStudio() {
   useGSAP(() => {
     if (reduced) return;
     const el = root.current!;
-    // Recriado depois de outros pins (troca de breakpoint): volta para a ordem do documento.
-    if (built.current) ScrollTrigger.sort();
-    built.current = true;
 
     const k = phone ? 0.5 : 1; // no celular o parallax anda metade
     const [from, to] = CHAT_IN;
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: el, start: 'top top', end: `+=${(ANIM + HOLD) * 100}%`, pin: true, pinSpacer: spacer.current, scrub: true, invalidateOnRefresh: true,
+        ...pinned(el), invalidateOnRefresh: true,
         onUpdate: (st) => setGreeted(st.progress / DONE >= SMILE_AT),
       },
     })
@@ -98,7 +94,7 @@ export function FloraStudio() {
     const park = ScrollTrigger.isTouch === 1 ? 1 : DONE;
     const onFocus = () => requestAnimationFrame(() => { if (st.progress < park) scrollTo(0, st.start + (st.end - st.start) * park); });
     el.addEventListener('focusin', onFocus);
-    const offKeyboard = followKeyboard(st);
+    const offKeyboard = followKeyboard(st, el);
     return () => { el.removeEventListener('focusin', onFocus); offKeyboard(); };
     // revertOnUpdate: sem ele o useGSAP não desfaz o pin e a timeline antigos quando as dependências mudam.
   }, { dependencies: [reduced, phone], scope: root, revertOnUpdate: true });
@@ -114,9 +110,7 @@ export function FloraStudio() {
   };
 
   return (
-    // O invólucro é o espaçador do pin (pinSpacer). Sem ele o ScrollTrigger tira a seção do lugar a cada
-    // recálculo, e um campo em foco dentro dela perde o foco: no celular o teclado fecha no meio da digitação.
-    <div ref={spacer}>
+    <Pin screens={ANIM + HOLD}>
       <section ref={root} id="flora" className={styles.studio} aria-labelledby="flora-title">
         <div className={styles.stage}>
           <video ref={video} className={styles.layer} src="/static/char/back2.webm" preload="none" loop muted playsInline aria-hidden="true" />
@@ -168,6 +162,6 @@ export function FloraStudio() {
           <p className={`chat-privacy ${styles.privacy}`}>Messages are answered by Claude (Anthropic) and aren't stored.</p>
         </div>
       </section>
-    </div>
+    </Pin>
   );
 }

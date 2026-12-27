@@ -26,6 +26,7 @@
 .folds {
   display: flex;
   height: clamp(320px, 56vh, 560px);
+  max-height: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -47,12 +48,8 @@
   transition: flex 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .fold:nth-child(even) { --slope: calc(-1 * atan2(5cqh, 100cqw)); clip-path: polygon(0 5%, 100% 0, 100% 95%, 0 100%); }
-/* Aberta: a que a rolagem escolheu, enquanto o visitante não aponta nem foca outra. */
-.folds:not(:hover, :focus-within) .fold[data-active],
-.fold:has(:focus-visible) { flex: 3; }
-@media (hover: hover) {
-  .fold:hover { flex: 3; }
-}
+/* Aberta: a última que a rolagem, o mouse ou o foco escolheu (Projects.tsx). */
+.fold[data-active] { flex: 3; }
 
 .link { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; overflow: hidden; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .link:focus-visible { outline: 3px solid var(--red); outline-offset: -6px; }
@@ -121,47 +118,34 @@
 .cta { justify-self: start; font: 700 var(--t-label) / 1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; }
 .cta::after { content: ''; display: block; width: 100%; height: 2px; margin-top: 6px; background: var(--red); }
 
-/* Estado aberto: mesmas três condições da largura (rolagem, foco, ponteiro). */
-:is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .shot { filter: none; }
-:is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .spine { clip-path: inset(0 0 100% 0); }
-:is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .body { clip-path: inset(-10%); transition-delay: 0.15s; }
-@media (hover: hover) {
-  .fold:hover .shot { filter: none; }
-  .fold:hover .spine { clip-path: inset(0 0 100% 0); }
-  .fold:hover .body { clip-path: inset(-10%); transition-delay: 0.15s; }
-}
+.fold[data-active] .shot { filter: none; }
+.fold[data-active] .spine { clip-path: inset(0 0 100% 0); }
+.fold[data-active] .body { clip-path: inset(-10%); transition-delay: 0.15s; }
 /* Aberta no computador: a prévia de link preenche todo o espaço acima da faixa de texto (o número fica por
    cima), presa pela esquerda, onde as prévias têm logo e título; o que sobra corta pela direita.
    O !important vence o deslocamento de parallax que o GSAP escreve no style da imagem. */
 @media (min-width: 768px) {
-  :is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .link { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-  :is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .shot { position: relative; inset: auto; width: 100%; height: 100%; object-fit: cover; object-position: left center; transform: none !important; }
-  :is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .body { position: relative; left: auto; bottom: auto; }
-  :is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .num { top: 12%; }
+  .fold[data-active] .link { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .fold[data-active] .shot { position: relative; inset: auto; width: 100%; height: 100%; object-fit: cover; object-position: left center; transform: none !important; }
+  .fold[data-active] .body { position: relative; left: auto; bottom: auto; }
+  .fold[data-active] .num { top: 12%; }
 }
-@media (min-width: 768px) and (hover: hover) {
-  .fold:hover .link { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-  .fold:hover .shot { position: relative; inset: auto; width: 100%; height: 100%; object-fit: cover; object-position: left center; transform: none !important; }
-  .fold:hover .body { position: relative; left: auto; bottom: auto; }
-  .fold:hover .num { top: 12%; }
-}
-
 /* Celular: o leque fica em pé, uma dobra por linha, com as bordas inclinadas dos lados. */
 @media (max-width: 767px) {
-  /* Área segura menos título e respiros: com 8 dobras a última passava da borda de baixo. */
-  .folds { flex-direction: column; height: min(calc(var(--safe-h) - 210px), 640px); transform: rotate(-2deg); }
-  /* Aberta no celular: alta o bastante para nome, resumo e botão (com 8 dobras, 3× cortava o nome). */
-  .folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible) { flex: 5; }
+  .projects { gap: 24px; padding-block: 40px calc(28px + var(--scene-extra)); }
+  .folds { flex-direction: column; height: 640px; transform: rotate(-2deg); }
+  /* Aberta no celular: alta o bastante para nome, resumo e botão, mesmo numa tela de 600px. */
+  .fold[data-active] { flex: 6; }
   .fold { margin: 0 0 -1px; clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%); }
   .fold:nth-child(even) { clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); }
   .shot { inset: 0; width: 100%; object-position: center top; }
-  :is(.folds:not(:hover, :focus-within) .fold[data-active], .fold:has(:focus-visible)) .shot { transform: none !important; }
+  .fold[data-active] .shot { transform: none !important; }
   .num { top: 50%; left: 9%; transform: translateY(-50%); }
   .spine { top: 50%; left: 22%; font-size: min(36px, 70cqh, calc(74cqw / (var(--len) * 0.4))); transform: translateY(-50%); }
   .body { width: 100%; padding: 14px 9% 18px; gap: 6px; }
   .name { font-size: min(44px, calc(82cqw / (var(--len) * 0.4))); }
   .summary { font-size: 14px; line-height: 1.35; }
-  .folds:not(:hover, :focus-within) .fold[data-active] .num, .fold:has(:focus-visible) .num { top: 14%; transform: none; }
+  .fold[data-active] .num { top: 14%; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -173,7 +157,16 @@
   .fold { flex: none; height: 250px; }
 }
 
-/* A última dupla da hélice ocupa o centro. O título já entra no espaço livre abaixo dela. */
+/* Presa: a cena tem exatamente a altura da tela e a sanfona se ajusta ao que sobra do título. */
 @media (prefers-reduced-motion: no-preference) {
-  .projects { margin-top: -20vh; }
+  .projects { height: var(--scene-h); }
+  .stage { min-height: 0; }
+  .tilt { height: 100%; display: flex; flex-direction: column; justify-content: center; }
+}
+
+/* Toque: uma parada por projeto, que um arrasto rápido não pula. */
+.stop { position: absolute; top: calc((100% - var(--scene-h)) * var(--at)); height: 1px; width: 1px; }
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  :global(html) { scroll-snap-type: y proximity; }
+  .stop { scroll-snap-align: start; scroll-snap-stop: always; }
 }

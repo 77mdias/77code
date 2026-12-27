@@ -7,7 +7,8 @@ import { ROLE_LINES } from '../content/profile.ts';
 import { Sfx } from '../ui/Sfx.tsx';
 import { Steam } from '../ui/Steam.tsx';
 import { BG_MOBILE, BG_MOBILE_QUERY, BG_SIZES, BG_SRC, BG_SRCSET, FRAME_COUNT, frameForProgress, frameUrl, loadImage, nearestLoaded } from '../lib/frames.ts';
-import { registerGsap, useReducedMotion } from '../lib/motion.ts';
+import { pinned, registerGsap, useReducedMotion } from '../lib/motion.ts';
+import { Pin } from '../ui/Pin.tsx';
 import { RainCanvas } from './opening/RainCanvas.tsx';
 import { DustCanvas } from './opening/DustCanvas.tsx';
 import styles from './Opening.module.css';
@@ -70,7 +71,7 @@ export function Opening({ ready, onFrames }: { ready: boolean; onFrames: (settle
       .to(layers.fg, { y: -22, ease: 'none' }, 0);
 
     const st = ScrollTrigger.create({
-      trigger: root.current, pin: true, start: 'top top', end: '+=220%', scrub: true, animation: drift,
+      ...pinned(root.current!), animation: drift,
       onUpdate: (self) => { wanted.current = frameForProgress(self.progress); show(); },
     });
     wanted.current = frameForProgress(st.progress);
@@ -95,38 +96,40 @@ export function Opening({ ready, onFrames }: { ready: boolean; onFrames: (settle
   }, { dependencies: [reduced], scope: root, revertOnUpdate: true });
 
   return (
-    <section id="opening" ref={root} className={styles.opening}>
-      <div ref={stage} className={styles.stage}>
-        <picture>
-          <source media={BG_MOBILE_QUERY} srcSet={BG_MOBILE} />
-          <img className={styles.bg} src={BG_SRC} srcSet={BG_SRCSET} sizes={BG_SIZES} fetchPriority="high" alt="" />
-        </picture>
-        {!reduced && <RainCanvas className={styles.rain} />}
-        <div className={styles.lamp} />
-        {!reduced && <DustCanvas className={styles.dust} />}
-        <Steam className={styles.steam} />
-      </div>
-      <div className={styles.cloud} />
-      <div ref={me} className={styles.layer}>
-        <img
-          ref={jean}
-          className={styles.jean}
-          data-testid="jean-frame"
-          fetchPriority="high"
-          src={frameUrl(reduced ? FRAME_COUNT : 1, mobile)}
-          alt="Jean, the DIAS77 character, at his desk"
-        />
-      </div>
-      <div ref={fg} className={styles.layer}>
-        <div className={styles.titleBlock}>
-          <h1 className={styles.title}>DIAS77</h1>
+    <Pin screens={2.2}>
+      <section id="opening" ref={root} className={styles.opening}>
+        <div ref={stage} className={styles.stage}>
+          <picture>
+            <source media={BG_MOBILE_QUERY} srcSet={BG_MOBILE} />
+            <img className={styles.bg} src={BG_SRC} srcSet={BG_SRCSET} sizes={BG_SIZES} fetchPriority="high" alt="" />
+          </picture>
+          {!reduced && <RainCanvas className={styles.rain} />}
+          <div className={styles.lamp} />
+          {!reduced && <DustCanvas className={styles.dust} />}
+          <Steam className={styles.steam} />
         </div>
-        <p className={styles.role}>
-          {ROLE_LINES.map((line, i) => <span key={line}>{i > 0 && ' '}{line}</span>)}
-        </p>
-      </div>
-      <Sfx entry={JP.prosperity} className={styles.prosperity} />
-      <div className={styles.frame} />
-    </section>
+        <div className={styles.cloud} />
+        <div ref={me} className={styles.layer}>
+          <img
+            ref={jean}
+            className={styles.jean}
+            data-testid="jean-frame"
+            fetchPriority="high"
+            src={frameUrl(reduced ? FRAME_COUNT : 1, mobile)}
+            alt="Jean, the DIAS77 character, at his desk"
+          />
+        </div>
+        <div ref={fg} className={styles.layer}>
+          <div className={styles.titleBlock}>
+            <h1 className={styles.title}>DIAS77</h1>
+          </div>
+          <p className={styles.role}>
+            {ROLE_LINES.map((line, i) => <span key={line}>{i > 0 && ' '}{line}</span>)}
+          </p>
+        </div>
+        <Sfx entry={JP.prosperity} className={styles.prosperity} />
+        <div className={styles.frame} />
+      </section>
+    </Pin>
   );
 }

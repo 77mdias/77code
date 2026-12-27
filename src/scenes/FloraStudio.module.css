@@ -6,7 +6,6 @@
   --faint: color-mix(in srgb, var(--paper) 40%, transparent);
   position: relative;
   height: var(--scene-h);
-  min-height: 560px;
   background: var(--desk);
   color: var(--paper);
   overflow: clip;

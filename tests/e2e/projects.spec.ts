@@ -41,10 +41,17 @@ test('a dobra aberta é mais larga que as outras; passar o mouse abre outra', as
   await scrollThrough(page, '#projects', 0.1);
   const widths = () => folds(page).evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetWidth));
   await expect.poll(async () => { const w = await widths(); return w[0] > w[1] * 2; }, { timeout: 3000 }).toBe(true);
-  await folds(page).nth(2).hover();
+  // O mouse de verdade, e não hover(): ele rola a página para achar o elemento, e a rolagem escolhe outra dobra.
+  const center = async (i: number) => { const b = (await folds(page).nth(i).boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2] as const; };
+  await page.mouse.move(...await center(2));
   await expect.poll(async () => { const w = await widths(); return w[2] > w[0] * 2; }, { timeout: 3000 }).toBe(true);
+  // Mouse parado em cima: a rolagem continua abrindo as outras.
+  await scrollThrough(page, '#projects', 0.95);
+  await expect.poll(() => active(page)).toBe(CASES.length - 1);
   // Com o mouse em cima o leque está inclinado em 3D: o clique tem que continuar chegando no link.
-  await folds(page).nth(2).locator('button').click();
+  await page.mouse.move(...await center(2));
+  await expect.poll(() => active(page)).toBe(2);
+  await page.mouse.click(...await center(2));
   await expect(file(page).locator('h2')).toHaveText(CASES[2].name);
 });
 
@@ -168,7 +175,7 @@ test('menos movimento: o episódio aparece pronto, sem 3D nem pin', async ({ pag
   await folds(page).nth(0).locator('button').click();
   await expect(file(page).locator('[data-sequence] img')).toHaveCount(2);
   await expect(file(page).locator('canvas, [data-cue]')).toHaveCount(0);
-  expect(await file(page).evaluate((d) => d.querySelectorAll('.pin-spacer').length)).toBe(0);
+  expect(await file(page).evaluate((d) => d.querySelectorAll('.pin').length)).toBe(0);
 });
 
 test('celular: o leque cabe na largura e o toque abre a ficha', async ({ page }) => {
@@ -180,6 +187,8 @@ test('celular: o leque cabe na largura e o toque abre a ficha', async ({ page })
   await folds(page).nth(0).locator('button').click();
   await expect(file(page).locator('h2')).toHaveText('CRIPTENV');
   expect(await file(page).evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
+  // O filme ocupa a ficha inteira: menor que ela, o próximo capítulo aparecia embaixo antes da hora.
+  expect(await file(page).evaluate((d) => [...d.querySelectorAll('[data-film]')].map((f) => (f as HTMLElement).offsetHeight - d.clientHeight))).toEqual([0, 0]);
 });
 
 test('celular: a faixa e a navegação da ficha usam ícones gráficos', async ({ page }) => {

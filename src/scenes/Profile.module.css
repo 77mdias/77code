@@ -1,5 +1,8 @@
 .profile {
   --pad: 16px;
+  /* A ficha encolhe a partir do centro (--fit): a folha e os cards crescem o mesmo tanto para os lados e continuam
+     cortados pela borda da tela, nunca antes dela. Os 6vw são a sobra. */
+  --bleed: calc(var(--pad) + 6vw + 50vw / var(--fit, 1) - 50vw);
   --coral: #ff785f;
   --lavender: #abaeff;
   position: relative;
@@ -25,7 +28,7 @@
   grid-row: 1 / 3;
   grid-column: 1 / -1;
   z-index: -1;
-  margin: -50vh calc(-1 * var(--pad) - 6vw) -14px;
+  margin: -50vh calc(-1 * var(--bleed)) -14px;
   background: var(--paper);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 0 100%);
 }
@@ -65,9 +68,8 @@
   white-space: nowrap;
 }
 
-/* Cards alternando de lado, cada um saindo por uma borda da tela. A sobra de 6vw de cada lado garante
-   o sangramento mesmo com a ficha encolhida (--fit); o padding do card devolve o texto para dentro. */
-.specialties { --bleed: calc(var(--pad) + 6vw); grid-area: spec; display: grid; gap: var(--gutter); margin-inline: calc(-1 * var(--bleed)); }
+/* Cards alternando de lado, cada um saindo por uma borda da tela; o padding do card devolve o texto para dentro. */
+.specialties { grid-area: spec; display: grid; gap: var(--gutter); margin-inline: calc(-1 * var(--bleed)); }
 .slot { width: 92%; }
 .slot:nth-child(even) { justify-self: end; }
 

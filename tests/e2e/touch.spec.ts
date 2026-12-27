@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { waitLoader, scrollThrough, onTop } from './helpers.js';
+import { CASES } from '../../src/content/cases.ts';
 
 // Celular: tela de toque e sem mouse (o ScrollTrigger se vê como "só toque").
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -130,4 +131,33 @@ test('links de contato e o botão do chat têm altura de toque', async ({ page }
     expect(all.length, name).toBeGreaterThan(0);
     for (const h of all) expect(h, name).toBeGreaterThanOrEqual(44);
   }
+});
+
+// Qual dobra está aberta de verdade (a mais alta), e não só marcada; -1 se nenhuma se destaca.
+const openFold = (page: Page) => page.locator('#projects [data-testid="project"]').evaluateAll((els) => {
+  const h = els.map((e) => (e as HTMLElement).offsetHeight);
+  const max = Math.max(...h);
+  return max > 2 * Math.min(...h) ? h.indexOf(max) : -1;
+});
+
+// Um arrasto rápido andava umas três telas: a sanfona inteira passava sem abrir nenhum projeto.
+test('cada arrasto rápido abre o projeto seguinte da sanfona, sem pular nenhum', async ({ page }) => {
+  await scrollThrough(page, '#projects', 0.1);
+  await expect.poll(() => openFold(page)).toBe(0);
+  for (let i = 1; i < CASES.length; i++) {
+    await swipeUp(page, 195, 700, 420);
+    await expect.poll(() => openFold(page), `arrasto ${i}`).toBe(i);
+    await page.waitForTimeout(400); // a rolagem assenta antes do próximo dedo
+  }
+});
+
+// O toque deixa :hover e :focus-within presos na dobra tocada: a rolagem parava de abrir as outras.
+test('depois de abrir e fechar uma ficha a rolagem continua abrindo os projetos', async ({ page }) => {
+  await scrollThrough(page, '#projects', 0.3);
+  await page.locator('#projects [data-active] button').tap();
+  await expect(page.getByTestId('project-file')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('project-file')).toBeHidden();
+  await scrollThrough(page, '#projects', 0.95);
+  await expect.poll(() => openFold(page)).toBe(CASES.length - 1);
 });
