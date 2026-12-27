@@ -30,6 +30,7 @@ SAMPLES = int(args[args.index("--samples") + 1]) if "--samples" in args else 96
 CYCLES = "--cycles" in args
 OPEN = "--open" in args  # abertura da ficha: só o modelo no pedestal, girando, com a câmera chegando perto
 MESHY = ROOT / "design/meshy"
+PHOENIX = Path.home() / "projects/gseven/gseven-phoenix/public/models/phoenix.glb"
 CAP = ROOT / "design/capturas/projetos" / SLUG
 CAP.mkdir(parents=True, exist_ok=True)
 
@@ -45,6 +46,23 @@ CONFIG = {
     # Átrio: só a abertura (o filme é o "Como funciona" do próprio site).
     "atrio": {"hero": (Path.home() / "projects/atrio/public/models/house.glb", 1.7),
               "props": [(Path.home() / "projects/atrio/public/models/key.glb", 0.7, (-1.5, -1.2, 20))]},
+    # GSeven: o controle do próprio site; o segundo, de costas, mostra os quatro paddles em outro preset.
+    "gseven": {"hero": (PHOENIX, 1.9), "props": [(PHOENIX, 1.15, (-1.75, -0.9, 200))], "paint": ("phoenix", "glacier")},
+}
+# Presets do configurador do GSeven (src/product/design.ts e finishes.ts de lá): o .glb vem sem cor, quem pinta é o site.
+# Começo do nome da peça → (cor, rugosidade, metal); a primeira que casa vale. Os paddles do Glacier quase sem metal:
+# escovados, como no site, eles refletiam a sala preta e sumiam.
+SATIN, MATTE, RUBBER, GLOSS, ANOD, BRUSH = (0.4, 0.72), (0.62, 0), (0.86, 0), (0.28, 0), (0.22, 1), (0.3, 1)
+PRESETS = {
+    "phoenix": {"FrontShell": ("626267", *SATIN), "CenterPlate": ("343437", *MATTE), "BottomTab": ("343437", *MATTE),
+                "Grip": ("232325", *RUBBER), "Stick": ("252528", *RUBBER), "Ring": ("0B0B0C", *GLOSS), "DPad": ("7A756F", *ANOD),
+                "ButtonMenu": ("09090A", *GLOSS), "ButtonView": ("09090A", *GLOSS), "Button": ("070708", *GLOSS),
+                "Glyph": ("8A8A8E", *MATTE), "Trigger": ("716D67", *SATIN), "Bumper": ("7F7A73", *SATIN),
+                "Paddle": ("716D67", *SATIN), "LED": "FF5C00", "PhoenixRing": "FF6A12", "PhoenixEmblem": "FF6A12", "": ("222224", *MATTE)},
+    "glacier": {"FrontShell": ("E4E9EE", *SATIN), "CenterPlate": ("F2F5F7", *GLOSS), "BottomTab": ("F2F5F7", *GLOSS),
+                "Grip": ("5E6B78", *RUBBER), "Stick": ("2E3740", *RUBBER), "Ring": ("B9C4CE", *ANOD), "DPad": ("D5DCE2", *ANOD),
+                "Button": ("22303D", *GLOSS), "Glyph": ("E4E9EE", *MATTE), "Trigger": ("8E9BA8", *SATIN), "Bumper": ("C9D2DA", *BRUSH),
+                "Paddle": ("F2F5F7", 0.35, 0.15), "LED": "2E9BFF", "PhoenixRing": "5CB4FF", "PhoenixEmblem": "5CB4FF", "": ("C3CCD5", *MATTE)},
 }
 if SLUG not in CONFIG or (SLUG == "atrio" and not OPEN):
     # Átrio e Ana Julia usam o filme do Blender do próprio projeto (reamostrado), não uma cena nova.
@@ -88,6 +106,25 @@ def place(path, size, at, yaw=0.0):
     c = Matrix.Rotation(math.radians(yaw), 4, "Z") @ Vector(((lo.x + hi.x) / 2 * s, (lo.y + hi.y) / 2 * s, lo.z * s))
     root.location = (at[0] - c.x, at[1] - c.y, at[2] - c.z)
     return root
+
+
+def paint(root, preset):
+    """Pinta as peças do controle com um preset; os LEDs (só a cor) viram luz."""
+    linear = lambda h: (*((int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)), 1)
+    for o in (o for o in root.children_recursive if o.type == "MESH"):
+        look = next(v for k, v in PRESETS[preset].items() if o.name.startswith(k))
+        m = o.data.materials[0].copy()  # guarda o relevo que veio no arquivo
+        b = m.node_tree.nodes["Principled BSDF"]
+        color, rough, metal = (look, 0.5, 0) if isinstance(look, str) else look
+        for name, value in (("Base Color", linear(color)), ("Roughness", rough), ("Metallic", metal)):
+            for link in list(b.inputs[name].links):
+                m.node_tree.links.remove(link)
+            b.inputs[name].default_value = value
+        if isinstance(look, str):
+            b.inputs["Emission Color"].default_value = linear(color)
+            b.inputs["Emission Strength"].default_value = 1.8  # mais que isso o AgX lava a cor
+        o.data = o.data.copy()
+        o.data.materials[0] = m
 
 
 def screen_material(name, film_dir, n):
@@ -180,6 +217,8 @@ for path, size, (x, y, yaw) in cfg["props"]:
         extras.append(place(path, size, (x, y, 0), yaw=yaw))
     else:
         print("sem o extra (ainda não baixado):", path)
+for root, preset in zip([hero, *extras], cfg.get("paint", ())):
+    paint(root, preset)
 
 # --- A luz: abajur (feixe de papel sobre preto), contorno frio atrás, névoa fina ---
 bpy.ops.object.empty_add(location=(HERO_AT.x - 0.4, HERO_AT.y, 0.8))

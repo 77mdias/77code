@@ -14,6 +14,7 @@ const SITES = {
   autogiro: 'https://autogiro.wdias.tech/',
   nexa: 'https://nexa.wdias.tech/',
   range77: 'https://range77.vercel.app/',
+  gseven: 'https://gseven.77code.com.br/',
 };
 const VIEWS = {
   d: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 },
@@ -41,7 +42,10 @@ const pagesOnly = process.argv.includes('--pages');
 const shotsOnly = process.argv.includes('--shots'); // refaz só os prints, sem o filme
 const picked = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const slugs = pagesOnly ? [] : picked.length ? picked : Object.keys(SITES);
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({
+  channel: 'chrome',
+  args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-gpu'], // GSeven: a cena é WebGL e, sem a placa de vídeo, trava
+});
 try {
 
   for (const [slug, v, name, url] of pagesOnly ? PAGES : []) {

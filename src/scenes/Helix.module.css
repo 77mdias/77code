@@ -1,8 +1,7 @@
 /* Hélice 3D de telas dos projetos, logo depois da abertura (DESIGN_V1.md §5). */
 .helix {
-  /* Raio da espiral e altura que as telas ocupam nela. */
+  /* Raio da espiral; a altura que as telas ocupam nela (--h) vem do Helix.tsx, pelo número de projetos. */
   --r: min(30vh, 36vw);
-  --h: 160vh; /* 8 duplas: ~23vh de uma dupla para a outra (H em Helix.tsx) */
   position: relative;
   display: grid;
   place-items: center;
