@@ -5,6 +5,7 @@ import { CASES } from '../src/content/cases.ts';
 import { PROFILE } from '../src/content/profile.ts';
 import { CONTACT } from '../src/content/contact.ts';
 import { JP } from '../src/content/jp.ts';
+import { PARTS } from '../src/scenes/controllerScene.ts';
 
 test('os 9 casos na ordem do site', () => {
   assert.deepEqual(CASES.map((c) => c.slug), [
@@ -40,6 +41,14 @@ test('cada ficha tem cabeçalho e todo arquivo que ela cita existe', () => {
     }
     for (const f of files) assert.ok(existsSync('public' + f), `${c.slug}: ${f}`);
   }
+});
+
+test('o controle do GSeven tem toda peça que a cena move, sem meshopt (a CSP barra o descompactador)', () => {
+  const glb = readFileSync('public/static/projects/gseven/controller.glb');
+  const { nodes, extensionsUsed } = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+  const names = new Set(nodes.map((n: { name: string }) => n.name));
+  assert.deepEqual(Object.keys(PARTS).filter((name) => !names.has(name)), []);
+  assert.deepEqual(extensionsUsed, ['KHR_mesh_quantization']);
 });
 
 test('links dos casos são https ou null', () => {

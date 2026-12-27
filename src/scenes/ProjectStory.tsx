@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { stories } from '../content/stories.ts';
 import type { CaseFile } from '../content/cases.ts';
 import { createCaptions, useStoryMotion } from './StoryMotion.ts';
+import { ControllerStudio, finishes, type Finish } from './ControllerStudio.tsx';
 import { NailStudio, shades } from './NailStudio.tsx';
 import s from './ProjectStory.module.css';
 
@@ -94,7 +95,10 @@ export function ProjectStory({ data, next, onNext, onClose }: Props) {
   const root = useRef<HTMLElement>(null);
   const isNailDesign = data.slug === 'ana-julia-nail-design';
   const [shade, select] = useState(shades[0]);
-  const theme = isNailDesign ? { '--polish-ink': shade.ink, '--polish-light': shade.light } as CSSProperties : undefined;
+  const isController = data.slug === 'gseven';
+  const [finish, paint] = useState<Finish>(finishes[0]);
+  const theme = (isNailDesign ? { '--polish-ink': shade.ink, '--polish-light': shade.light }
+    : isController ? { '--room': finish.room } : undefined) as CSSProperties | undefined;
   const [paused, setPaused] = useState(false);
   useStoryMotion(root, reduced, data.slug);
   const story = stories[data.slug];
@@ -120,6 +124,7 @@ export function ProjectStory({ data, next, onNext, onClose }: Props) {
         </div>
       </header>
       {isNailDesign && <NailStudio shade={shade} select={select} reduced={reduced} />}
+      {isController && <ControllerStudio finish={finish} select={paint} reduced={reduced} />}
       <Sequence name="film" data={data} alt={story.alt} />
       <Chapter {...first} />
       <div className={s.band}>

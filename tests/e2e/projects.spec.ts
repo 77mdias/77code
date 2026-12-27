@@ -267,3 +267,56 @@ test('Ana Julia muda o esmalte e os destaques pelo teclado sem afetar o próximo
   await expect(palette).toHaveCount(0);
   await expect(dialog.locator('header svg')).not.toHaveCSS('fill', 'rgb(142, 175, 255)');
 });
+
+const studio = (page: Page) => file(page).getByRole('region', { name: 'Try the GSeven controller' });
+async function openGSeven(page: Page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // cena parada: a foto de antes e a de depois são comparáveis
+  await page.goto('/');
+  await waitLoader(page);
+  await folds(page).nth(8).locator('button').click();
+  await studio(page).evaluate((el) => { el.closest('dialog')!.scrollTop += el.getBoundingClientRect().top; });
+}
+
+test('GSeven: apertar o controle pinta a ficha, e o gatilho desmonta e remonta', async ({ page }) => {
+  await openGSeven(page);
+  await expect(studio(page).locator('canvas')).toHaveCSS('opacity', '1', { timeout: 30_000 });
+  const [b, bumper] = [[1005, 378], [455, 215]];
+  await page.mouse.click(b[0], b[1]);
+  await expect(studio(page).getByRole('button', { name: 'B Inferno' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(file(page).locator('header svg')).toHaveCSS('fill', 'rgb(255, 82, 71)');
+
+  const shot = () => studio(page).locator('canvas').screenshot();
+  await page.mouse.move(bumper[0], bumper[1]);
+  const whole = await shot();
+  await page.mouse.down();
+  const apart = await shot();
+  expect(apart.equals(whole)).toBe(false);
+  await page.mouse.up();
+  expect((await shot()).equals(whole)).toBe(true);
+  // O controle deslizante faz o mesmo pelo teclado.
+  await page.mouse.move(5, 5);
+  const rest = await shot();
+  await studio(page).getByRole('slider', { name: /Pull the trigger/ }).press('End');
+  expect((await shot()).equals(rest)).toBe(false);
+});
+
+test('GSeven sem WebGL: a foto acompanha o acabamento, e o próximo projeto fica com a cor dele', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof original>) {
+      return args[0].startsWith('webgl') ? null : original.apply(this, args);
+    } as typeof original;
+  });
+  await openGSeven(page);
+  const keys = studio(page).getByRole('group', { name: 'Choose a controller finish' });
+  await expect(keys.getByRole('button')).toHaveCount(4);
+  await expect(keys.getByRole('button', { name: 'Y Phoenix' })).toHaveAttribute('aria-pressed', 'true');
+  await keys.getByRole('button', { name: 'A Aurora' }).press('Enter');
+  await expect(keys.locator('[aria-pressed=true]')).toHaveText(/Aurora/);
+  await expect(studio(page).locator('img')).toHaveAttribute('src', /controller-aurora/);
+  await expect(studio(page).getByRole('slider')).toBeDisabled();
+  await expect(file(page).locator('header svg')).toHaveCSS('fill', 'rgb(63, 224, 164)');
+  await file(page).getByTestId('next-project').click();
+  await expect(studio(page)).toHaveCount(0);
+  await expect(file(page).locator('header svg')).not.toHaveCSS('fill', 'rgb(63, 224, 164)');
+});

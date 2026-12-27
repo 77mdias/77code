@@ -1,0 +1,101 @@
+.studio {
+  position: relative;
+  isolation: isolate;
+  height: min(100dvh, max(62vw, 600px));
+  overflow: clip;
+  background: var(--room);
+  color: #101010;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.title {
+  position: absolute;
+  inset: 3vw var(--edge) auto;
+  font: 700 min(25.6vw, 43dvh)/.76 var(--f-title);
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+}
+.stage, .stage canvas, .stage img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* A imagem ocupa o lugar exato do controle na câmera de controllerScene.ts (`fit`): a troca pelo 3D não pula. */
+.stage img { margin: auto; width: 56.6%; height: 68%; object-fit: contain; }
+/* pan-y: o dedo na vertical rola a ficha; na horizontal, gira o controle. */
+.stage canvas { touch-action: pan-y; -webkit-touch-callout: none; }
+.keys, .trigger {
+  position: absolute;
+  bottom: 3vw;
+  font: 600 clamp(14px, 1.1vw, 22px)/1.2 var(--f-body);
+}
+/* As teclas ficam na mesma cruz do controle: Y em cima, X e B dos lados, A embaixo. */
+.keys {
+  --key: clamp(44px, 4vw, 72px);
+  right: var(--edge);
+  display: grid;
+  grid-template: 'x y b' 'x a b' / auto auto auto;
+  align-items: center;
+  gap: 4px;
+}
+.keys button {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  padding: 0;
+  color: inherit;
+}
+.keys [data-key='Y'] { grid-area: y; flex-direction: column-reverse; }
+.keys [data-key='X'] { grid-area: x; flex-direction: row-reverse; }
+.keys [data-key='B'] { grid-area: b; }
+.keys [data-key='A'] { grid-area: a; flex-direction: column; }
+.keys b {
+  width: var(--key);
+  height: var(--key);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #101010;
+  color: var(--led);
+  font: 800 1.5em/1 var(--f-section);
+  transition: transform .16s cubic-bezier(.2, .75, .15, 1), box-shadow .16s;
+}
+.keys button[aria-pressed='true'] b { box-shadow: 0 0 0 3px var(--room), 0 0 0 6px #101010; }
+.keys button:active b { transform: scale(.9); }
+.trigger { left: var(--edge); width: min(27vw, 440px); display: grid; gap: .8em; }
+.trigger small { font: inherit; font-weight: 400; }
+.trigger input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: linear-gradient(#101010, #101010) center / 100% 4px no-repeat;
+  cursor: grab;
+}
+.trigger input:active { cursor: grabbing; }
+.trigger input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 64px;
+  height: 44px;
+  border-radius: 10px 10px 22px 22px;
+  background: #101010;
+}
+.trigger input::-moz-range-thumb {
+  width: 64px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px 10px 22px 22px;
+  background: #101010;
+}
+@media (max-width: 760px) {
+  .studio { height: min(100dvh, 210vw); min-height: 660px; }
+  .title { inset: 7vw 0 auto; font-size: 47vw; }
+  .title span { display: block; }
+  .stage { bottom: 60px; height: auto; }
+  .stage img { width: 85%; height: 100%; }
+  .keys { right: 50%; transform: translateX(50%); bottom: 104px; }
+  .trigger { left: var(--edge); right: var(--edge); width: auto; bottom: 18px; gap: 2px; }
+}
+/* Celular deitado: não cabe o nome ao lado da tecla sem cobrir o controle. */
+@media (min-width: 761px) and (max-height: 500px) {
+  .keys span { position: absolute; clip-path: inset(50%); }
+}

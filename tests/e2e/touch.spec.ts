@@ -161,3 +161,22 @@ test('depois de abrir e fechar uma ficha a rolagem continua abrindo os projetos'
   await scrollThrough(page, '#projects', 0.95);
   await expect.poll(() => openFold(page)).toBe(CASES.length - 1);
 });
+
+test('no controle do GSeven, o dedo na vertical rola a ficha e o toque no botão pinta', async ({ page }) => {
+  await scrollThrough(page, '#projects', 1);
+  await page.locator('#projects [data-testid="project"]').nth(8).locator('button').tap();
+  const studio = page.getByRole('region', { name: 'Try the GSeven controller' });
+  await expect(studio.locator('canvas')).toHaveCSS('opacity', '1', { timeout: 30_000 });
+  await studio.evaluate((el) => { el.closest('dialog')!.scrollTop += el.getBoundingClientRect().top; });
+  const pressed = studio.locator('[aria-pressed=true]');
+  const { y, height } = (await studio.locator('canvas').boundingBox())!;
+  const b = { x: 310, y: y + height / 2 - 40 };
+  const scroll = () => page.getByTestId('project-file').evaluate((el) => el.scrollTop);
+  const before = await scroll();
+  await swipeUp(page, b.x, b.y, 160);
+  await expect.poll(scroll).toBeGreaterThan(before + 60);
+  await expect(pressed).toHaveText(/Phoenix/);
+  await studio.evaluate((el) => { el.closest('dialog')!.scrollTop += el.getBoundingClientRect().top; });
+  await page.touchscreen.tap(b.x, b.y);
+  await expect(pressed).toHaveText(/Inferno/);
+});

@@ -20,6 +20,7 @@ React 19 + TypeScript + Vite 8, identidade "Case File 77". Publicado na Cloudfla
 | Mergulho da ficha | `blender -b --python scripts/make-reels.py -- <slug> --dive [--still]` (câmera da mesa noir até a tela → `public/static/projects/<slug>/dive-w|dive-t/`) |
 | Filme da ficha | `blender -b --python scripts/make-film.py -- <slug> [--still] [--samples N] [--cycles]` (EEVEE: cena com os modelos da Meshy de `design/meshy/` → `film-w|film-t/`; ~2 s por quadro e ~2 GB de RAM; `--cycles` leva 23 s e 3 GB, pesado demais para este PC) |
 | Versão de render dos modelos | `blender -b --python scripts/make-web-model.py -- <slug> --render` (original 8K da Meshy → `design/meshy/<slug>/render.glb`, 600 mil triângulos e textura 4K, que os filmes usam) |
+| Controle 3D do GSeven | `node scripts/make-controller.mjs` (reduz o `phoenix.glb` do projeto vizinho `gseven-phoenix` → `gseven/controller.glb`); com o `pnpm dev` no ar, `node scripts/make-controller-posters.mjs` refaz as fotos usadas sem WebGL |
 | Abertura da ficha | `blender -b --python scripts/make-film.py -- <slug> --open` (o modelo girando no pedestal → `open-w|open-t/`; o modelo 3D em tempo real no navegador ficou feio e saiu) |
 | Todos os filmes | `bash scripts/render-films.sh [slug...]` (filme + mergulho, um projeto por vez; ~15 min cada) |
 
@@ -28,7 +29,7 @@ E2E contra um servidor seu em outra porta (a 8778 pode estar servindo build velh
 ## Onde fica cada coisa
 
 - `src/App.tsx`, `src/main.tsx`: montagem das cenas.
-- `src/scenes/`: Loading, Opening (rolagem presa com os 40 quadros), Helix (hélice 3D de telas, logo depois da abertura), Projects (leque de dobras) e ProjectFile (ficha de um projeto; fica no estado do histórico, sem mudar o endereço), Profile, FloraStudio, NextEpisode (contato), Header, Footer; CSS Modules ao lado.
+- `src/scenes/`: Loading, Opening (rolagem presa com os 40 quadros), Helix (hélice 3D de telas, logo depois da abertura), Projects (leque de dobras) e ProjectFile (ficha de um projeto; fica no estado do histórico, sem mudar o endereço), NailStudio e ControllerStudio (palcos 3D das fichas da Ana Julia e do GSeven, sobre `stage.ts`), Profile, FloraStudio, NextEpisode (contato), Header, Footer; CSS Modules ao lado.
 - `src/content/`: textos e dados (`cases.ts`: os 9 projetos (capa, resumo, stack e filmes); `stories.ts`: a história de cada ficha; `profile.ts`, `contact.ts`, `jp.ts` com a tabela de japonês do DESIGN_V1.md §4).
 - `src/chat/`, `src/worker/`: chat da Flora no navegador e o Worker (`POST /api/chat`, Turnstile, API do Claude).
 - `src/lib/`: quadros (`frames.ts`) e movimento (`motion.ts`).
