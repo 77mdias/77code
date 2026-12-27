@@ -280,4 +280,37 @@ export const stories = {
       { start: 0.41, end: 0.79, lead: 'Choose what', accent: 'to practice.' },
     ],
   },
+  gseven: {
+    label: '3D product configurator',
+    intro: 'A landing page where you take a game controller apart and rebuild it in your own colors.',
+    marquee: ['scroll', 'take apart', 'paint', 'share'],
+    alt: 'The Phoenix controller on a pedestal beside the GSeven site on a monitor and a phone. A second controller shows its rear paddles.',
+    chapters: [
+      {
+        lines: ['Start with', 'the object.'],
+        text: 'The Phoenix is GSeven’s first controller, so I made the controller the interface. One 3D model stays on screen through sixteen scenes. Scrolling moves the camera, the light and the parts.',
+      },
+      {
+        lines: ['Model every', 'part.'],
+        text: 'I generated the model in Python as 55 separate parts, so the triggers, sticks and paddles move on their own. A test checks that the triggers, bumpers and paddles never hit the shell. The whole file is 2.8 MB.',
+      },
+      {
+        lines: ['Make it', 'yours.'],
+        text: 'The configurator has 24 points to change, with eleven finishes, two light zones and an engraved name. The whole design fits in a link, so sharing it needs no account and no server.',
+      },
+      {
+        lines: ['Show only', 'what’s true.'],
+        text: 'The spec sheet lists only confirmed data. What is still open stays off the page. Without WebGL or JavaScript, images take over and the page still works.',
+      },
+    ],
+    film: [
+      { start: 0.02, end: 0.2, lead: 'One controller.', accent: 'Your colors.' },
+      { start: 0.23, end: 0.47, lead: 'Fifty-five parts.', accent: 'One model.' },
+      { start: 0.55, end: 0.79, lead: 'Four paddles', accent: 'on the back.' },
+    ],
+    dive: [
+      { start: 0.035, end: 0.375, lead: 'Scroll to', accent: 'take it apart.' },
+      { start: 0.405, end: 0.795, lead: 'Then paint', accent: 'every part.' },
+    ],
+  },
 } satisfies Record<CaseFile['slug'], Story>;

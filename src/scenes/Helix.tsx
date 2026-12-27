@@ -23,7 +23,7 @@ const angleOf = (i: number) => SCREENS[i].g * STEP + (SCREENS[i].tall ? OFFSET.t
 const yOf = (g: number) => g / (groups - 1) - 0.5; // em frações de --h (CSS)
 // Em alturas de tela: a espiral começa abaixo da cena e termina com a última dupla no centro.
 const FROM = 1.75;
-const H = 1.6; // --h em alturas de tela
+const H = (groups - 1) * 0.23; // altura da espiral em telas: ~23vh de uma dupla para a outra (--h no CSS)
 const TO = -H * yOf(groups - 1);
 // Mantém a velocidade do giro original e corta o trecho sem telas no fim.
 const TRAVEL = (FROM - TO) * 6.8 / 3.7; // em telas
@@ -67,7 +67,7 @@ export function Helix() {
 
   return (
     <Pin screens={TRAVEL}>
-      <section ref={root} id="screens" className={styles.helix} aria-label="Project screens">
+      <section ref={root} id="screens" className={styles.helix} style={{ '--h': `${H * 100}vh` } as CSSProperties} aria-label="Project screens">
         <div className={styles.intro}>
           <p className={styles.big}>The work,<br />on screen.</p>
         </div>

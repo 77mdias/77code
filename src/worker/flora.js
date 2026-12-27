@@ -56,6 +56,7 @@ Projects:
 - AutoGiro (product, in production, autogiro.wdias.tech): an app for small used-car dealers to list cars from the phone and share a store link; buyers chat on WhatsApp or ask for a financing simulation, with the driver's license kept private and deleted on schedule. Next.js, PostgreSQL, Better Auth, Cloudflare Workers.
 - Nexa (company website, live, nexa.wdias.tech): the bilingual site of Nexa, the software company where Jean builds and a partner sells, drawn like an automation editor, with a 3D logo made in Blender. Next.js, Tailwind CSS, Cloudflare Workers.
 - RANGE77 (prototype, in development, range77.vercel.app): Valorant stats with an AI coach that only receives a summary of the metrics, so it answers precisely and costs little. Next.js, TypeScript, Vitest.
+- GSeven Phoenix (product landing page, live, gseven.77code.com.br): the page of the Phoenix, GSeven's first game controller, told by a 3D model that scrolling moves and takes apart, with a configurator for color, finish, lights and engraving whose design fits in a link. Next.js, Three.js, React Three Fiber, GSAP, Cloudflare Workers.
 
 Skills:
 - Frontend and product: Next.js, React, TypeScript, Tailwind CSS, GSAP; mobile-first landing pages, SaaS dashboards, WhatsApp-first flows.

@@ -170,6 +170,7 @@
 .story[data-project="autogiro"] { --accent: #ff7949; --title: 17vw; }
 .story[data-project="nexa"] { --accent: #79caff; --title: 31.8vw; }
 .story[data-project="range77"] { --accent: #c1eb50; --title: 19.4vw; }
+.story[data-project="gseven"] { --accent: #ff6a12; --title: 22vw; }
 .story[data-project="atrio"] h2 { padding-top: .165em; }
 .story[data-project="autogiro"] .track { animation-duration: 15s; }
 .story[data-project="ana-julia-nail-design"] .track { animation-duration: 29s; }

@@ -213,7 +213,7 @@ for prop in ("use_raytracing", "use_shadows", "use_gtao", "use_volumetric_shadow
         setattr(scene.eevee, prop, True)
 
 # Quadro do filme de rolagem em que o mergulho termina (largo, em pé): longe de preço e de número de exemplo.
-DIVE_END = {"autogiro": (45, 45), "lene-studio-beauty": (45, 45)}
+DIVE_END = {"autogiro": (45, 45), "lene-studio-beauty": (45, 45), "gseven": (8, 8)}
 
 if "--dive" in args:
     # Mergulho para a ficha contada na rolagem: a câmera sai da mesa e entra na tela (monitor no largo,

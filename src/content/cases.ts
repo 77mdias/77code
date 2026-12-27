@@ -7,29 +7,31 @@ export type Chapter = { title: string; text: string };
 export type Frames = { dir: string; count: number };
 const frames = (dir: string, count: number): Frames => ({ dir, count });
 export type Beat = { title: string; text: string };
-export type FrameFilm = { wide: Frames; tall: Frames; beats: Beat[] };
+export type FrameFilm = { wide: Frames; tall: Frames; beats?: Beat[] };
 
 // Ficha contada na rolagem: cenas presas na ordem da história (os capítulos de `story` dão o texto).
 // abertura em 3D → o caso (fotos) → a identidade (máscara que cresce) → filme do Blender → mergulho no site.
+// A ficha atual (ProjectStory.tsx) mostra só `film` e `dive`, com os textos de stories.ts. O resto é da versão anterior
+// e ficou opcional: projeto novo não precisa.
 export type Episode = {
   // abertura: as unhas 3D do site da Ana (Three.js) ou o filme do Blender do modelo do projeto girando no pedestal
   // (scripts/make-film.py --open). O modelo em tempo real no navegador ficou feio demais (Jean, 2026-12-16).
-  stage: { kind: 'nails'; nail: string; bottle: string } | { kind: 'film'; wide: Frames; tall: Frames };
-  photos: Exhibit[];
-  reveal: { image: string; imageTall: string; logo?: string; alt: string };
-  palette: string[];
+  stage?: { kind: 'nails'; nail: string; bottle: string } | { kind: 'film'; wide: Frames; tall: Frames };
+  photos?: Exhibit[];
+  reveal?: { image: string; imageTall: string; logo?: string; alt: string };
+  palette?: string[];
   film: FrameFilm;
   dive: FrameFilm;
-  strip: Exhibit[];
+  strip?: Exhibit[];
 };
 
 export type CaseFile = {
-  slug: 'criptenv' | 'ateliesys' | 'ana-julia-nail-design' | 'lene-studio-beauty' | 'atrio' | 'autogiro' | 'nexa' | 'range77';
+  slug: 'criptenv' | 'ateliesys' | 'ana-julia-nail-design' | 'lene-studio-beauty' | 'atrio' | 'autogiro' | 'nexa' | 'range77' | 'gseven';
   number: number;
   name: string;
   theCase: string;
-  clues: string[];
-  solution: string;
+  clues?: string[]; // clues, solution e story: a página não mostra mais (ver Episode)
+  solution?: string;
   stack: string[];
   url: string | null;
   screenshot: { desktop: string; mobile: string };
@@ -38,7 +40,7 @@ export type CaseFile = {
   preview: string;
   meta: { type: string; year: string; role: string; status: string };
   // Prova A: a mesa do Blender com o site rolando no monitor e no celular (scripts/make-reels.py).
-  story: Chapter[];
+  story?: Chapter[];
   episode: Episode;
 };
 
@@ -636,6 +638,21 @@ export const CASES: readonly CaseFile[] = [
         { src: '/static/projects/range77/landing-mobile.webp', tall: true, alt: 'RANGE77 landing on a phone', caption: 'The landing on a phone.' },
         { src: '/static/projects/range77/layers.webp', alt: 'RANGE77 landing section explaining the three layers', caption: 'Exact metrics, a rating by range and coaching hooks.' },
       ],
+    },
+  },
+  {
+    slug: 'gseven',
+    number: 9,
+    name: 'GSEVEN',
+    theCase: 'Photos cannot show a game controller that each player customizes in color, finish and light.',
+    stack: ['Next.js', 'TypeScript', 'Three.js', 'React Three Fiber', 'GSAP', 'Zustand', 'Cloudflare Workers'],
+    url: 'https://gseven.77code.com.br',
+    screenshot: { desktop: '/static/projects/gseven/cover.webp', mobile: '/static/projects/gseven/cover-mobile.webp' },
+    preview: '/static/projects/gseven/og.webp',
+    meta: { type: '3D product landing and configurator', year: '2026', role: 'Design, 3D model and code', status: 'Live' },
+    episode: {
+      film: { wide: frames('/static/projects/gseven/film-w/', 150), tall: frames('/static/projects/gseven/film-t/', 110) },
+      dive: { wide: frames('/static/projects/gseven/dive-w/', 120), tall: frames('/static/projects/gseven/dive-t/', 90) },
     },
   },
 ];

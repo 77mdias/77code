@@ -20,6 +20,7 @@ const choreography = {
   autogiro: { from: 'end', entry: { xPercent: 105, skewX: -10 }, exit: { xPercent: -105, skewX: -10 } },
   nexa: { from: 'edges', entry: { scale: 0.8, xPercent: -105 }, exit: { scale: 1.1, xPercent: 105 } },
   range77: { from: 'center', entry: { yPercent: 105, scaleY: 0.4 }, exit: { yPercent: -105, scaleY: 0.4 } },
+  gseven: { from: 'edges', entry: { yPercent: 105, rotation: -7 }, exit: { yPercent: -105, rotation: 5 } },
 } as const;
 
 export function useStoryMotion(root: RefObject<HTMLElement | null>, reduced: boolean, slug: Slug) {

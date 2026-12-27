@@ -29,7 +29,7 @@ E2E contra um servidor seu em outra porta (a 8778 pode estar servindo build velh
 
 - `src/App.tsx`, `src/main.tsx`: montagem das cenas.
 - `src/scenes/`: Loading, Opening (rolagem presa com os 40 quadros), Helix (hélice 3D de telas, logo depois da abertura), Projects (leque de dobras) e ProjectFile (ficha de um projeto; fica no estado do histórico, sem mudar o endereço), Profile, FloraStudio, NextEpisode (contato), Header, Footer; CSS Modules ao lado.
-- `src/content/`: textos e dados (`cases.ts`: os 8 projetos com cabeçalho, capítulos da história e provas; `profile.ts`, `contact.ts`, `jp.ts` com a tabela de japonês do DESIGN_V1.md §4).
+- `src/content/`: textos e dados (`cases.ts`: os 9 projetos (capa, resumo, stack e filmes); `stories.ts`: a história de cada ficha; `profile.ts`, `contact.ts`, `jp.ts` com a tabela de japonês do DESIGN_V1.md §4).
 - `src/chat/`, `src/worker/`: chat da Flora no navegador e o Worker (`POST /api/chat`, Turnstile, API do Claude).
 - `src/lib/`: quadros (`frames.ts`) e movimento (`motion.ts`).
 - `public/static/`: imagens e vídeos servidos em `/static/...` (provas de cada ficha em `public/static/projects/<slug>/`; troca de imagem usa nome novo, o cache é de 24 h); `public/fonts/`: Humane e Cabinet Grotesk sem alteração; as outras fontes vêm do `@fontsource/*`.
