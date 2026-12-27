@@ -78,7 +78,7 @@ export async function createControllerScene(
   // Uma onda só, em pixels da tela: nasce no botão apertado e pinta o controle e a sala atrás dele.
   const wave = { uOrigin: { value: new Vector2() }, uFlood: { value: 1e6 }, uGlow: { value: new Color(initial.led) }, uPulse: { value: 0 }, uOpen: { value: 0 } };
   function coat(color: string, [roughness, metalness]: number[], emit: 0 | 1 = 0) {
-    const material = new MeshPhysicalMaterial({ color, roughness, metalness, clearcoat: 0.18, clearcoatRoughness: 0.25, envMapIntensity: 0.62, toneMapped: !emit });
+    const material = new MeshPhysicalMaterial({ color, roughness, metalness, clearcoat: 0.18, clearcoatRoughness: 0.25, toneMapped: !emit });
     const next = { uColor: { value: new Color(color) }, uSurface: { value: new Vector2(roughness, metalness) }, uEmit: { value: emit }, uKnurl: { value: 0 } };
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, wave, next);
