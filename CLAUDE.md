@@ -11,7 +11,7 @@ React 19 + TypeScript + Vite 8, identidade "Case File 77". Publicado na Cloudfla
 | Tipos | `pnpm typecheck` |
 | Testes unitários + auditoria de arquivos | `pnpm test` (`node scripts/check-assets.mjs` mostra o relatório) |
 | Testes no navegador | `pnpm test:e2e` (sobe o `cf:dev`) |
-| Tudo | `pnpm check` |
+| Tudo | `pnpm check` (inclui o e2e: na máquina de dev, pela fila, `pesado -- pnpm check`) |
 | Como na Cloudflare (local, porta 8778) | `pnpm cf:dev` (build + `wrangler dev`; aplica `public/_headers`) |
 | Publicar | `pnpm run deploy` |
 | Imagens derivadas | `python3 -I scripts/make-images.py` (fundo da abertura, quadros em 960px, ícones e `public/og.jpg`; a logo vem de `design/logo/77code.svg`) |
